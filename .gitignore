@@ -1,0 +1,9 @@
+build/
+*.res
+*.o
+*.obj
+*.pdb
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

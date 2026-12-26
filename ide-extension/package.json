@@ -1,0 +1,49 @@
+{
+  "name": "antigravity-quick-switcher-companion",
+  "displayName": "Antigravity Quick Switcher Status Bar",
+  "description": "Local Windows 11 status bar companion for Antigravity Quick Switcher. Displays active account, masked email, Weekly/5-Hour quotas, and Resume Ready handoff preview inside Antigravity IDE.",
+  "version": "1.0.0",
+  "publisher": "antigravity-quick-switcher",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Launching a custom executable path is disabled in untrusted workspaces.",
+      "restrictedConfigurations": [
+        "aqsCompanion.exePath"
+      ]
+    }
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "aqsCompanion.showAccounts",
+        "title": "Antigravity Quick Switcher: View Accounts & Quotas"
+      },
+      {
+        "command": "aqsCompanion.openApp",
+        "title": "Antigravity Quick Switcher: Open Switcher App"
+      }
+    ],
+    "configuration": {
+      "title": "Antigravity Quick Switcher Companion",
+      "properties": {
+        "aqsCompanion.exePath": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "Optional full path to AntigravityQuickSwitcher.exe (machine-scoped; ignored in untrusted workspaces)"
+        }
+      }
+    }
+  }
+}

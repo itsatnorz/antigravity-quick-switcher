@@ -1,0 +1,4 @@
+101 ICON "../assets/app.ico"
+1 24 "app.manifest"
+301 RCDATA "../assets/fonts/Vazirmatn-Regular.ttf"
+302 RCDATA "../assets/fonts/Vazirmatn-Bold.ttf"

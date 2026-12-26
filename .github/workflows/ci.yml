@@ -1,0 +1,54 @@
+name: CI (Build, Unit Tests & Windows Verification)
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-unit-test:
+    name: Build Windows x64 + Unit Tests & Integrity Gate (Ubuntu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MinGW-w64 & NSIS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ g++-mingw-w64-x86-64 nsis python3
+
+      - name: Compile Windows x64 binaries, run unit/regression tests & package VSIX + SHA256SUMS
+        run: bash build_windows.sh
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AntigravityQuickSwitcher-Windows-x64
+          path: |
+            build/AntigravityQuickSwitcher.exe
+            build/AntigravityQuickSwitcher-*-Setup.exe
+            build/AntigravityQuickSwitcher-Companion-*.vsix
+            build/SHA256SUMS.txt
+
+  windows-smoke-test:
+    name: Live Windows GUI, DPI, CLI, VSIX & Silent NSIS Install/Uninstall Test
+    needs: build-and-unit-test
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Build Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: AntigravityQuickSwitcher-Windows-x64
+          path: build
+
+      - name: Run Automated Windows Verification Suite (incl. Silent NSIS Install/Uninstall)
+        shell: pwsh
+        run: ./scripts/verify_windows_ui.ps1 -BuildDir build -RequireAllArtifacts -TestSilentInstaller

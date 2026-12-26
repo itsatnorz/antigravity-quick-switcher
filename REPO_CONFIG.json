@@ -1,0 +1,6 @@
+{
+  "version": "1.0.0",
+  "repo_slug": "itsatnorz/antigravity-quick-switcher",
+  "default_branch": "main",
+  "note": "Replace repo_slug here and run scripts/sync_repo_config.py before publishing."
+}

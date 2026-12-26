@@ -1,0 +1,125 @@
+name: Build, Verify & Publish GitHub Release
+
+on:
+  push:
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-release:
+    name: Cross-Compile Windows x64 + Unit Tests + Package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Git tag matches VERSION file
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          TAG_VER="${GITHUB_REF_NAME#v}"
+          FILE_VER="$(tr -d '[:space:]' < VERSION)"
+          if [ "$TAG_VER" != "$FILE_VER" ]; then
+            echo "Tag version ($TAG_VER) does not match VERSION file ($FILE_VER)!" >&2
+            exit 1
+          fi
+
+      - name: Install MinGW-w64 & NSIS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ g++-mingw-w64-x86-64 nsis python3
+
+      - name: Build Portable EXE, Setup Installer, VSIX & Run All Tests
+        run: |
+          chmod +x build_windows.sh
+          ./build_windows.sh
+          cat build/SHA256SUMS.txt
+
+      - name: Upload Release Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-artifacts
+          path: |
+            build/AntigravityQuickSwitcher.exe
+            build/AntigravityQuickSwitcher-*-Setup.exe
+            build/AntigravityQuickSwitcher-Companion-*.vsix
+            build/SHA256SUMS.txt
+
+  verify-on-windows:
+    name: Automated Windows GUI, DPI, CLI, VSIX & Silent NSIS Verification
+    needs: build-release
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Release Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: release-artifacts
+          path: build
+
+      - name: Run Windows Verification Suite (incl. Silent NSIS Install/Uninstall)
+        shell: pwsh
+        run: ./scripts/verify_windows_ui.ps1 -BuildDir build -RequireAllArtifacts -TestSilentInstaller
+
+  publish-release:
+    name: Publish Verified GitHub Release + Build Attestation
+    needs: verify-on-windows
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Verified Release Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: release-artifacts
+          path: build
+
+      - name: Generate GitHub Build Provenance Attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            build/AntigravityQuickSwitcher.exe
+            build/AntigravityQuickSwitcher-*-Setup.exe
+            build/AntigravityQuickSwitcher-Companion-*.vsix
+            build/SHA256SUMS.txt
+
+      - name: Prepare Release Notes with SmartScreen & SHA-256 Transparency
+        run: |
+          cat << 'EOF' > build/RELEASE_BODY.md
+          ### Security & Windows SmartScreen Notice
+          All binaries in this release are **automatically compiled and verified by GitHub Actions** directly from the public source code in this repository, attested with GitHub Build Provenance, and verified on a live `windows-latest` runner (including silent NSIS install/uninstall) before publishing.
+
+          Because this is an independent open-source project without a paid Authenticode certificate, Windows Defender SmartScreen may show *"Windows protected your PC"* on first launch. To verify integrity before running:
+          ```powershell
+          Get-FileHash .\AntigravityQuickSwitcher.exe -Algorithm SHA256
+          ```
+          Compare the output against `SHA256SUMS.txt` attached below, then click **More info -> Run anyway** (or compile from source with `build_windows.sh`).
+
+          ---
+          ### SHA-256 Checksums
+          ```text
+          EOF
+          cat build/SHA256SUMS.txt >> build/RELEASE_BODY.md
+          echo '```' >> build/RELEASE_BODY.md
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: build/RELEASE_BODY.md
+          generate_release_notes: true
+          files: |
+            build/AntigravityQuickSwitcher-*-Setup.exe
+            build/AntigravityQuickSwitcher.exe
+            build/AntigravityQuickSwitcher-Companion-*.vsix
+            build/SHA256SUMS.txt
