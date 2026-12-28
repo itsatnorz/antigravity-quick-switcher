@@ -149,6 +149,10 @@ function execAgy(exe, args, timeoutMs) {
     };
 
     if (process.platform === "win32" && /\.(cmd|bat)$/i.test(exe)) {
+      if (/[&|;<>^%"\r\n]/.test(exe) || !args.every((a) => /^[A-Za-z0-9_-]+$/.test(a))) {
+        finish({ ok: false, stdout: "", found: false, timedOut: false });
+        return;
+      }
       cmd = process.env.COMSPEC || "cmd.exe";
       spawnArgs = ["/d", "/s", "/c", `"${exe}" ${args.join(" ")}`];
       opts.windowsVerbatimArguments = true;

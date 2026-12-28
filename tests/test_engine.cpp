@@ -1833,7 +1833,7 @@ int main() {
 
         // TEST 72: parse_agy_login_status_email extracts signed-in email and rejects signed-out text
         {
-            assert(parse_agy_login_status_email("Signed in as Ata****a@Gmail.com (Google OAuth).\n") == "ata****a@gmail.com");
+            assert(parse_agy_login_status_email("Signed in as Alice****e@Example.com (Google OAuth).\n") == "alice****e@example.com");
             assert(parse_agy_login_status_email("Not signed in.") == "");
             assert(parse_agy_login_status_email("") == "");
             std::cout << "[PASS] Test 72: parse_agy_login_status_email parses live status email and rejects signed-out output\n";
@@ -1844,27 +1844,27 @@ int main() {
             fs::path bind_file = tmp_root / "cli_bindings.json";
             CliAccountBindingStore bs(bind_file);
             assert(bs.load());
-            assert(bs.check_binding("acct_1", "user1@gmail.com").allowed);
-            assert(bs.bind_email("acct_1", "user1@gmail.com"));
+            assert(bs.check_binding("acct_1", "alice@example.com").allowed);
+            assert(bs.bind_email("acct_1", "alice@example.com"));
 
             // Reload from disk and verify repeat read on same card passes
             CliAccountBindingStore bs2(bind_file);
             assert(bs2.load());
-            assert(bs2.bound_email("acct_1") == "user1@gmail.com");
-            assert(bs2.check_binding("acct_1", "USER1@gmail.com").allowed);
+            assert(bs2.bound_email("acct_1") == "alice@example.com");
+            assert(bs2.check_binding("acct_1", "ALICE@example.com").allowed);
             std::cout << "[PASS] Test 73: CliAccountBindingStore binds email atomically and allows matching repeat reads\n";
 
             // Cross-account hard blocks
-            auto c1 = bs2.check_binding("acct_2", "user1@gmail.com");
+            auto c1 = bs2.check_binding("acct_2", "alice@example.com");
             assert(!c1.allowed && c1.error_code == "owned_by_other_card" && c1.conflicting_card_id == "acct_1");
-            auto c2 = bs2.check_binding("acct_1", "user2@gmail.com");
-            assert(!c2.allowed && c2.error_code == "card_email_mismatch" && c2.expected_email == "user1@gmail.com");
+            auto c2 = bs2.check_binding("acct_1", "bob@example.com");
+            assert(!c2.allowed && c2.error_code == "card_email_mismatch" && c2.expected_email == "alice@example.com");
             std::cout << "[PASS] Test 74: CliAccountBindingStore hard-blocks cross-account and mismatched-email overwrites\n";
 
             // Clear binding allows rebinding
             assert(bs2.clear_binding("acct_1"));
             assert(bs2.bound_email("acct_1").empty());
-            assert(bs2.check_binding("acct_2", "user1@gmail.com").allowed);
+            assert(bs2.check_binding("acct_2", "alice@example.com").allowed);
             std::cout << "[PASS] Test 75: Clearing a card binding cleanly unlocks rebinding\n";
         }
     }
@@ -1880,15 +1880,15 @@ int main() {
         CliAccountBindingStore bs(bpath);
         bs.load();
         assert(bs.bound_email("acc1").empty());
-        assert(bs.bind_email("acc1", "  ATA****A@GMAIL.COM  "));
-        assert(bs.bound_email("acc1") == "ata****a@gmail.com");
+        assert(bs.bind_email("acc1", "  CAROL****L@EXAMPLE.COM  "));
+        assert(bs.bound_email("acc1") == "carol****l@example.com");
         std::cout << "[PASS] Test 76: CliAccountBindingStore survives corrupted JSON & normalizes email case\n";
     }
 
     // 77. Security: parse_agy_login_status_email rejects injected/malformed non-email payloads
     {
         assert(parse_agy_login_status_email("Signed in as ../etc/passwd (Google OAuth).").empty());
-        assert(parse_agy_login_status_email("Signed in as user@domain.com; rm -rf /").find(";") == std::string::npos);
+        assert(parse_agy_login_status_email("Signed in as carol@example.com; rm -rf /").find(";") == std::string::npos);
         assert(parse_agy_login_status_email("Error: 403 Forbidden").empty());
         std::cout << "[PASS] Test 77: parse_agy_login_status_email rejects malformed & non-email strings\n";
     }
@@ -1904,12 +1904,12 @@ int main() {
 
     // 79. Privacy: mask_email_for_display masks personal emails cleanly while preserving already-masked ones
     {
-        assert(mask_email_for_display("ataexample@gmail.com") == "ata*****le@gmail.com");
-        assert(mask_email_for_display("atabak1a@gmail.com") == "ata***1a@gmail.com");
-        assert(mask_email_for_display("atabak1a@gmail.com") != mask_email_for_display("atabaklongta@gmail.com"));
-        assert(mask_email_for_display("ata****a@gmail.com") == "ata****a@gmail.com");
-        assert(mask_email_for_display("ab@test.io") == "a***@test.io");
-        assert(mask_email_for_display("abcd@test.io") == "ab***@test.io");
+        assert(mask_email_for_display("alicesmith@example.com") == "ali*****th@example.com");
+        assert(mask_email_for_display("carol12a@example.com") == "car***2a@example.com");
+        assert(mask_email_for_display("carol12a@example.com") != mask_email_for_display("carollongone@example.com"));
+        assert(mask_email_for_display("alice****e@example.com") == "alice****e@example.com");
+        assert(mask_email_for_display("ab@example.com") == "a***@example.com");
+        assert(mask_email_for_display("abcd@example.com") == "ab***@example.com");
         assert(mask_email_for_display("").empty());
         std::cout << "[PASS] Test 79: mask_email_for_display protects personal emails with *** masking\n";
     }
@@ -1932,7 +1932,7 @@ int main() {
 
     // 81. Search matches masked email & notes without requiring full private email
     {
-        assert(score_profile_match("ata", "Work", "", "ata***a@gmail.com") > 0);
+        assert(score_profile_match("car", "Work", "", "car***a@example.com") > 0);
         assert(score_profile_match("client", "Personal", "Client Billing", "") > 0);
         std::cout << "[PASS] Test 81: Search matches masked email & profile notes cleanly\n";
     }
@@ -2015,12 +2015,12 @@ int main() {
         ce.update_profile_quota(p1, q1);
 
         CliAccountBindingStore cb(cdir / "cli_bindings.json");
-        cb.bind_email(p1, "secretperson@gmail.com");
+        cb.bind_email(p1, "carolsmith99@example.com");
 
         auto rl = run_cli_command({"--list"}, ce, cb, true, 1700000000, "1.2.0");
         assert(rl.handled && rl.output.find("Account 1") != std::string::npos);
-        assert(rl.output.find("sec******on@gmail.com") != std::string::npos);
-        assert(rl.output.find("secretperson@gmail.com") == std::string::npos);
+        assert(rl.output.find("car******99@example.com") != std::string::npos);
+        assert(rl.output.find("carolsmith99@example.com") == std::string::npos);
         assert(rl.output.find("75%") != std::string::npos);
         assert(rl.output.find("Running") != std::string::npos);
 
@@ -2041,7 +2041,7 @@ int main() {
         assert(rj.output.find("\"ide_running\": true") != std::string::npos);
         assert(rj.output.find("\"weekly_pct\": 75") != std::string::npos);
         assert(rj.output.find("\"five_hour_pct\": 90") != std::string::npos);
-        assert(rj.output.find("secretperson@gmail.com") == std::string::npos);
+        assert(rj.output.find("carolsmith99@example.com") == std::string::npos);
         std::cout << "[PASS] Test 86: CLI --usage --json returns valid privacy-safe JSON\n";
     }
 
@@ -2111,7 +2111,7 @@ int main() {
         assert(s2.set_auto_sync_interval_min(0));
         AccountPlanStore s3(pfile);
         assert(s3.load() && s3.auto_sync_interval_min() == 0);
-        assert(mask_email_for_display("atabak1a@gmail.com") != mask_email_for_display("atabaklongta@gmail.com"));
+        assert(mask_email_for_display("carol12a@example.com") != mask_email_for_display("carollongone@example.com"));
         fs::remove(pfile, ec);
         std::cout << "[PASS] Test 90: Auto-sync interval persistence & length-distinct email masking\n";
     }
@@ -2131,14 +2131,14 @@ int main() {
     {
         assert(mask_email_for_display("").empty());
         assert(mask_email_for_display("not-an-email") == "not-an-email");
-        std::string short_m = mask_email_for_display("ab@gmail.com");
-        assert(short_m.find("@gmail.com") != std::string::npos && short_m.find('*') != std::string::npos);
-        std::string m1 = mask_email_for_display("ata1234a@gmail.com");
-        std::string m2 = mask_email_for_display("ata123456789ta@gmail.com");
+        std::string short_m = mask_email_for_display("ab@example.com");
+        assert(short_m.find("@example.com") != std::string::npos && short_m.find('*') != std::string::npos);
+        std::string m1 = mask_email_for_display("bob1234a@example.com");
+        std::string m2 = mask_email_for_display("bob123456789xy@example.com");
         assert(m1 != m2);
-        assert(m1.rfind("ata", 0) == 0 && m2.rfind("ata", 0) == 0);
-        assert(m1.find("4a@gmail.com") != std::string::npos);
-        assert(m2.find("ta@gmail.com") != std::string::npos);
+        assert(m1.rfind("bob", 0) == 0 && m2.rfind("bob", 0) == 0);
+        assert(m1.find("4a@example.com") != std::string::npos);
+        assert(m2.find("xy@example.com") != std::string::npos);
         std::cout << "[PASS] Test 92: Proportional email masking edge cases verified\n";
     }
 
@@ -2454,7 +2454,7 @@ int main() {
 
     // Test 105 (B3/B6): UTF-8 Persian/space project path scanning in task_checkpoint
     {
-        fs::path pdir = tmp_root / fs::u8path("پروژه تست ۱ with spaces");
+        fs::path pdir = tmp_root / aqs::path_from_utf8("پروژه تست ۱ with spaces");
         fs::create_directories(pdir);
         write_file(pdir / "hello.txt", "world");
         auto gi = inspect_git_workspace(pdir);

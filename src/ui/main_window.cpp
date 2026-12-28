@@ -88,7 +88,7 @@ static std::string detect_recent_antigravity_workspace(const std::filesystem::pa
                 size_t q2 = raw.find('"', q1);
                 if (q2 == std::string::npos) return {};
                 std::string p = decode_file_uri_to_path(raw.substr(q1, q2 - q1));
-                if (!p.empty() && std::filesystem::exists(std::filesystem::u8path(p), ec)) return p;
+                if (!p.empty() && std::filesystem::exists(path_from_utf8(p), ec)) return p;
                 return {};
             };
             if (auto p = find_uri("\"lastActiveWindow\""); !p.empty()) return p;
@@ -143,7 +143,7 @@ static LiveHandoffPreview scan_live_handoff_preview(const std::filesystem::path&
     LiveHandoffPreview pv;
     pv.project_path = detect_recent_antigravity_workspace(antigravity_user_dir, storage_root);
     if (pv.project_path.empty()) return pv;
-    std::filesystem::path p = std::filesystem::u8path(pv.project_path);
+    std::filesystem::path p = path_from_utf8(pv.project_path);
     pv.project_name = wide_to_utf8(p.filename().wstring());
     if (pv.project_name.empty()) pv.project_name = pv.project_path;
 
@@ -197,7 +197,7 @@ static bool perform_instant_smart_handoff(HWND hwnd,
         ? "ابتدا فایل‌های تغییرکرده زیر را بخوان، بررسی کن چه بخشی کامل شده و چه بخشی ناقص مانده و دقیقاً از همان‌جا ادامه بده (کارهای انجام‌شده را دوباره تکرار نکن)."
         : "Read the modified files listed below first, check what is already completed vs unfinished, and continue directly from where work stopped without redoing completed parts.";
     if (!proj_dir.empty()) {
-        cp.git = inspect_git_workspace(std::filesystem::u8path(proj_dir));
+        cp.git = inspect_git_workspace(path_from_utf8(proj_dir));
         if (cp.git.changed_files.empty() && !pv.modified_files.empty()) {
             cp.git.changed_files = pv.modified_files;
         }
@@ -847,7 +847,7 @@ void MainWindow::refresh_running_status() {
 
     // Adaptive Fast Sync (v1.8.0): read-only mtime stat() on state.vscdb (zero DB lock, zero token reads).
     if (antigravity_running_ && !busy_ && !bg_sync_in_flight_) {
-        std::filesystem::path vscdb = std::filesystem::u8path(engine_.config().antigravity_data_dir) / "User" / "globalStorage" / "state.vscdb";
+        std::filesystem::path vscdb = path_from_utf8(engine_.config().antigravity_data_dir) / "User" / "globalStorage" / "state.vscdb";
         std::error_code ec;
         auto ft = std::filesystem::last_write_time(vscdb, ec);
         if (!ec) {
@@ -1866,7 +1866,7 @@ void MainWindow::on_switch_account(const std::string& profile_id) {
     if (!p) return;
     std::string label = p->label;
 
-    std::filesystem::path ag_user_dir = std::filesystem::u8path(engine_.config().antigravity_data_dir) / "User";
+    std::filesystem::path ag_user_dir = path_from_utf8(engine_.config().antigravity_data_dir) / "User";
     LiveHandoffPreview live_pv = scan_live_handoff_preview(ag_user_dir, engine_.storage_root());
     std::string quick_handoff_note;
     SwitchWorkflowCallbacks cb;

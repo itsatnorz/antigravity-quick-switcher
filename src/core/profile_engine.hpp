@@ -9,6 +9,11 @@
 
 namespace aqs {
 
+inline std::filesystem::path path_from_utf8(const std::string& utf8) {
+    return std::filesystem::path(
+        std::u8string(reinterpret_cast<const char8_t*>(utf8.data()), utf8.size()));
+}
+
 enum class SwitchMode {
     SnapshotSwap,    // Safe backup + atomic session & DPAPI keyring swap
     IsolatedDataDir  // Separate --user-data-dir per profile

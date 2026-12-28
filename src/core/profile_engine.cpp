@@ -1,5 +1,6 @@
 #include "profile_engine.hpp"
 #include "json_mini.hpp"
+#include "version.hpp"
 
 #include <algorithm>
 #include <array>
@@ -560,7 +561,7 @@ bool ProfileEngine::load_config() {
 
 bool ProfileEngine::save_config() const {
     JsonValue root = JsonValue::make_object();
-    root.obj_val["version"] = JsonValue::make_string("4.2.0");
+    root.obj_val["version"] = JsonValue::make_string(AQS_VERSION_STR);
     root.obj_val["profiles_initialized"] = JsonValue::make_bool(true);
     root.obj_val["language"] = JsonValue::make_string(config_.language);
     root.obj_val["theme"] = JsonValue::make_string(config_.theme);
@@ -732,7 +733,7 @@ OperationResult ProfileEngine::copy_active_session_to_dir(const fs::path& dest_d
     if (config_.antigravity_data_dir.empty()) {
         return {false, false, "no_data_dir", "Antigravity user-data directory is not configured."};
     }
-    fs::path data_root = fs::u8path(config_.antigravity_data_dir);
+    fs::path data_root = path_from_utf8(config_.antigravity_data_dir);
     std::error_code ec;
     if (!fs::exists(data_root, ec)) {
         return {false, false, "data_dir_missing", "Antigravity user-data directory does not exist."};
@@ -755,10 +756,10 @@ OperationResult ProfileEngine::copy_active_session_to_dir(const fs::path& dest_d
 
     int copied_count = 0;
     for (const auto& rel : tracked_relative_files()) {
-        fs::path src = data_root / fs::u8path(rel);
+        fs::path src = data_root / path_from_utf8(rel);
         if (!fs::exists(src, ec) || !fs::is_regular_file(src, ec)) continue;
 
-        fs::path dst = stage_dir / "files" / fs::u8path(rel);
+        fs::path dst = stage_dir / "files" / path_from_utf8(rel);
         std::string copy_err;
         if (!copy_file_overwrite(src, dst, copy_err)) {
             fs::remove_all(stage_dir, ec);
@@ -892,7 +893,7 @@ OperationResult ProfileEngine::validate_snapshot_dir(const fs::path& dir) const 
                 return {false, false, "invalid_file_entry", "Duplicate file path in manifest: " + rel};
             }
 
-            fs::path fp = files_root / fs::u8path(rel);
+            fs::path fp = files_root / path_from_utf8(rel);
             if (has_symlink_or_reparse(fp) || !is_path_strictly_under(fp, files_root)) {
                 return {false, false, "invalid_file_entry", "Unsafe symlink or path escape: " + rel};
             }
@@ -947,7 +948,7 @@ OperationResult ProfileEngine::restore_session_from_dir(const fs::path& src_dir)
     auto val = validate_snapshot_dir(src_dir);
     if (!val.ok) return val;
 
-    fs::path data_root = fs::u8path(config_.antigravity_data_dir);
+    fs::path data_root = path_from_utf8(config_.antigravity_data_dir);
     std::error_code ec;
     fs::create_directories(data_root, ec);
     if (ec) {
@@ -968,10 +969,10 @@ OperationResult ProfileEngine::restore_session_from_dir(const fs::path& src_dir)
     fs::create_directories(rb_dir, ec);
     std::vector<std::string> live_existed;
     for (const auto& rel : tracked_relative_files()) {
-        fs::path live_p = data_root / fs::u8path(rel);
+        fs::path live_p = data_root / path_from_utf8(rel);
         if (fs::exists(live_p, ec) && fs::is_regular_file(live_p, ec)) {
             std::string ce;
-            if (copy_file_overwrite(live_p, rb_dir / fs::u8path(rel), ce)) {
+            if (copy_file_overwrite(live_p, rb_dir / path_from_utf8(rel), ce)) {
                 live_existed.push_back(rel);
             }
         }
@@ -984,8 +985,8 @@ OperationResult ProfileEngine::restore_session_from_dir(const fs::path& src_dir)
 
     auto do_rollback = [&]() {
         for (const auto& rel : tracked_relative_files()) {
-            fs::path live_p = data_root / fs::u8path(rel);
-            fs::path bak_p = rb_dir / fs::u8path(rel);
+            fs::path live_p = data_root / path_from_utf8(rel);
+            fs::path bak_p = rb_dir / path_from_utf8(rel);
             if (fs::exists(bak_p, ec)) {
                 std::string ce;
                 copy_file_overwrite(bak_p, live_p, ce);
@@ -1013,7 +1014,7 @@ OperationResult ProfileEngine::restore_session_from_dir(const fs::path& src_dir)
     // Remove tracked files absent in target snapshot (including stale WAL/SHM/Cookies) so no hybrid account survives
     for (const auto& rel : tracked_relative_files()) {
         if (restored_set.find(rel) == restored_set.end()) {
-            fs::remove(data_root / fs::u8path(rel), ec);
+            fs::remove(data_root / path_from_utf8(rel), ec);
             ec.clear();
         }
     }
@@ -1022,8 +1023,8 @@ OperationResult ProfileEngine::restore_session_from_dir(const fs::path& src_dir)
     if (const JsonValue* files = manifest.get("files"); files && files->is_array()) {
         for (const auto& f : files->arr_val) {
             std::string rel = f.get_string("path", "");
-            fs::path src = src_dir / "files" / fs::u8path(rel);
-            fs::path dst = data_root / fs::u8path(rel);
+            fs::path src = src_dir / "files" / path_from_utf8(rel);
+            fs::path dst = data_root / path_from_utf8(rel);
             if (has_symlink_or_reparse(dst)) {
                 do_rollback();
                 return {false, true, "unsafe_destination", "Destination file is a symlink or reparse point: " + rel};
