@@ -15,6 +15,33 @@
 #include "ui/theme.hpp"
 #include <shellapi.h>
 #include <cwchar>
+#include <string>
+#include <vector>
+
+namespace {
+
+void write_cli_stdout(const std::string& text) {
+    HANDLE hout = GetStdHandle(STD_OUTPUT_HANDLE);
+    bool attached = false;
+    if (!hout || hout == INVALID_HANDLE_VALUE || GetFileType(hout) == FILE_TYPE_UNKNOWN) {
+        attached = (AttachConsole(ATTACH_PARENT_PROCESS) != FALSE);
+        hout = GetStdHandle(STD_OUTPUT_HANDLE);
+    }
+    if (hout && hout != INVALID_HANDLE_VALUE) {
+        DWORD written = 0;
+        WriteFile(hout, text.data(), static_cast<DWORD>(text.size()), &written, nullptr);
+    }
+    if (attached) FreeConsole();
+}
+
+bool has_cli_flag(const std::vector<std::string>& args, const char* a, const char* b) {
+    for (const auto& x : args) {
+        if (x == a || (b && x == b)) return true;
+    }
+    return false;
+}
+
+} // namespace
 
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int nCmdShow) {
     // Enable crisp Per-Monitor V2 DPI awareness on Windows 10/11 (dynamic lookup for compatibility)
@@ -47,6 +74,24 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int nCmdShow) {
             LocalFree(argv);
         }
         if (!args.empty()) {
+            // Fast pure path: --help/-h and --version/-v must not construct ProfileEngine or touch disk
+            if (has_cli_flag(args, "--help", "-h")) {
+                std::string help_out =
+                    std::string("Antigravity Quick Switcher ") + AQS_VERSION_STR + " (read-only CLI)\n"
+                    "Usage:\n"
+                    "  AntigravityQuickSwitcher.exe --list              List saved accounts\n"
+                    "  AntigravityQuickSwitcher.exe --usage [--json]    Show Weekly & 5-Hour quota\n"
+                    "  AntigravityQuickSwitcher.exe --status            Show active account & IDE state\n"
+                    "  AntigravityQuickSwitcher.exe --version           Print version\n"
+                    "  AntigravityQuickSwitcher.exe --help              Show this help\n";
+                write_cli_stdout(help_out);
+                return 0;
+            }
+            if (has_cli_flag(args, "--version", "-v")) {
+                write_cli_stdout(std::string("Antigravity Quick Switcher ") + AQS_VERSION_STR + "\n");
+                return 0;
+            }
+
             aqs::WinPlatformOps cli_plat;
             aqs::ProfileEngine cli_eng(aqs::WinPlatformOps::default_app_storage_dir(), &cli_plat);
             cli_eng.load_config();
@@ -56,14 +101,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int nCmdShow) {
                 args, cli_eng, cli_binds, cli_plat.is_antigravity_running(),
                 aqs::current_unix_epoch(), AQS_VERSION_STR);
             if (cli_res.handled) {
-                bool attached = (AttachConsole(ATTACH_PARENT_PROCESS) != FALSE);
-                HANDLE hout = GetStdHandle(STD_OUTPUT_HANDLE);
-                if (hout && hout != INVALID_HANDLE_VALUE) {
-                    DWORD written = 0;
-                    WriteFile(hout, cli_res.output.data(),
-                              static_cast<DWORD>(cli_res.output.size()), &written, nullptr);
-                }
-                if (attached) FreeConsole();
+                write_cli_stdout(cli_res.output);
                 return cli_res.exit_code;
             }
         }

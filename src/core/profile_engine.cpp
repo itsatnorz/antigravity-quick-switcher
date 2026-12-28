@@ -59,7 +59,7 @@ std::string read_text_file(const fs::path& p) {
     return oss.str();
 }
 
-void apply_owner_only_acl(const fs::path& dir) {
+void apply_owner_only_acl(const fs::path& dir, const ProfileEngine* logger = nullptr) {
 #ifdef _WIN32
     HANDLE hToken = nullptr;
     if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &hToken)) {
@@ -94,14 +94,19 @@ void apply_owner_only_acl(const fs::path& dir) {
         BOOL dacl_defaulted = FALSE;
         if (GetSecurityDescriptorDacl(sd, &dacl_present, &dacl, &dacl_defaulted) && dacl_present) {
             std::wstring wpath = dir.wstring();
-            SetNamedSecurityInfoW(const_cast<LPWSTR>(wpath.c_str()), SE_FILE_OBJECT,
-                                  DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION,
-                                  nullptr, nullptr, dacl, nullptr);
+            DWORD rc = SetNamedSecurityInfoW(const_cast<LPWSTR>(wpath.c_str()), SE_FILE_OBJECT,
+                                             DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION,
+                                             nullptr, nullptr, dacl, nullptr);
+            if (rc != ERROR_SUCCESS && logger) {
+                logger->log_error("apply_owner_only_acl failed for " + path_to_utf8(dir) +
+                                  " (SetNamedSecurityInfoW error=" + std::to_string(rc) + ")");
+            }
         }
         LocalFree(sd);
     }
 #else
     (void)dir;
+    (void)logger;
 #endif
 }
 
@@ -277,8 +282,8 @@ ProfileEngine::ProfileEngine(fs::path app_storage_dir, IPlatformOps* platform)
     fs::create_directories(storage_root_, ec);
     fs::create_directories(profiles_dir(), ec);
     fs::create_directories(backups_dir(), ec);
-    apply_owner_only_acl(profiles_dir());
-    apply_owner_only_acl(backups_dir());
+    apply_owner_only_acl(profiles_dir(), this);
+    apply_owner_only_acl(backups_dir(), this);
 }
 
 std::string ProfileEngine::current_timestamp_iso() {
@@ -828,7 +833,7 @@ OperationResult ProfileEngine::copy_active_session_to_dir(const fs::path& dest_d
         std::error_code rm_ec;
         fs::remove_all(prev_dir, rm_ec);
     }
-    apply_owner_only_acl(dest_dir);
+    apply_owner_only_acl(dest_dir, this);
 
     return {true, false, "ok", "Snapshot captured."};
 }

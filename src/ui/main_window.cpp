@@ -190,7 +190,7 @@ static bool perform_instant_smart_handoff(HWND hwnd,
     std::string proj_lbl = pv.project_name.empty() ? (i18n.is_rtl() ? "پروژه فعال" : "active project") : pv.project_name;
     cp.task_description = quick_note.empty()
         ? (i18n.is_rtl() ? ("ادامه کار روی پروژه «" + proj_lbl + "»")
-                         : ("Continue work on "" + proj_lbl + """))
+                         : ("Continue work on \"" + proj_lbl + "\""))
         : quick_note;
     cp.last_prompt = quick_note;
     cp.next_steps = i18n.is_rtl()
@@ -918,7 +918,7 @@ void MainWindow::on_background_quota_sync_done(LPARAM lp) {
     bg_sync_in_flight_ = false;
     if (!done) return;
     if (!done->res.ok) {
-        if (done->res.error_code == "agy_cli_not_found") {
+        if (done->res.error_code == kAgyErrorCliNotFound) {
             agy_cli_missing_ = true;
             InvalidateRect(hwnd_, nullptr, FALSE);
         }
@@ -972,7 +972,7 @@ void MainWindow::on_background_quota_sync_done(LPARAM lp) {
         bool rtl = i18n_.is_rtl();
         std::string msg = rtl
             ? ("همگام‌سازی خودکار: سهمیه «" + prof->label + "» به‌روزرسانی شد.")
-            : ("Auto-sync: updated quota for "" + prof->label + "".");
+            : ("Auto-sync: updated quota for \"" + prof->label + "\".");
         set_status(msg, false, false);
 
         if ((new_wk == 0 || new_5h == 0) && (old_wk != 0 && old_5h != 0)) {
@@ -981,13 +981,13 @@ void MainWindow::on_background_quota_sync_done(LPARAM lp) {
                 show_tray_balloon(
                     rtl ? L"سهمیه اکانت فعال تمام شد" : L"Active Account Quota Exhausted",
                     rtl ? (L"پیشنهاد: تغییر به «" + utf8_to_wide(rec.recommended_profile_label) + L"»")
-                        : (L"Suggested: switch to "" + utf8_to_wide(rec.recommended_profile_label) + L"""));
+                        : (L"Suggested: switch to \"" + utf8_to_wide(rec.recommended_profile_label) + L"\""));
             }
         } else if ((old_5h == 0 && new_5h >= 90) || (old_wk == 0 && new_wk >= 90)) {
             show_tray_balloon(
                 rtl ? L"سهمیه ریست شد!" : L"Quota Window Reset!",
                 rtl ? (L"سهمیه «" + utf8_to_wide(prof->label) + L"» دوباره شارژ شد.")
-                    : (L"Quota for "" + utf8_to_wide(prof->label) + L"" is fresh again."));
+                    : (L"Quota for \"" + utf8_to_wide(prof->label) + L"\" is fresh again."));
         }
     }
     InvalidateRect(hwnd_, nullptr, FALSE);

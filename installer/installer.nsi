@@ -57,6 +57,7 @@ Function WaitGracefulClose
   ${DoWhile} $0 < 10
     nsExec::ExecToStack '"$SYSDIR\cmd.exe" /C tasklist /FI "IMAGENAME eq ${APP_EXE}" /NH | find /I "${APP_EXE}" >nul'
     Pop $1
+    Pop $2
     ${If} $1 != 0
       Return
     ${EndIf}
@@ -75,6 +76,7 @@ Function un.WaitGracefulClose
   ${DoWhile} $0 < 10
     nsExec::ExecToStack '"$SYSDIR\cmd.exe" /C tasklist /FI "IMAGENAME eq ${APP_EXE}" /NH | find /I "${APP_EXE}" >nul'
     Pop $1
+    Pop $2
     ${If} $1 != 0
       Return
     ${EndIf}

@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <cstring>
 #include <filesystem>
 #include <memory>
 #include <string>
@@ -67,9 +68,39 @@ enum UsageBtnId {
     UBTN_PARSE_SAVE,
     UBTN_AUTO_CLI,
     UBTN_CHECK_LOCAL,
+    UBTN_COPY_AGY_CMD,
     UBTN_CLEAR,
     UBTN_CLOSE
 };
+
+constexpr const wchar_t* kAgyInstallCmdW = L"irm https://antigravity.google/cli/install.ps1 | iex";
+
+inline bool copy_wide_text_to_clipboard(HWND owner, const std::wstring& text) {
+    if (!OpenClipboard(owner)) return false;
+    EmptyClipboard();
+    size_t bytes = (text.size() + 1) * sizeof(wchar_t);
+    HGLOBAL hMem = GlobalAlloc(GMEM_MOVEABLE, bytes);
+    if (!hMem) {
+        CloseClipboard();
+        return false;
+    }
+    void* dst = GlobalLock(hMem);
+    if (dst) {
+        std::memcpy(dst, text.c_str(), bytes);
+        GlobalUnlock(hMem);
+    } else {
+        GlobalFree(hMem);
+        CloseClipboard();
+        return false;
+    }
+    if (!SetClipboardData(CF_UNICODETEXT, hMem)) {
+        GlobalFree(hMem);
+        CloseClipboard();
+        return false;
+    }
+    CloseClipboard();
+    return true;
+}
 
 struct UsageBtn {
     UsageBtnId id;
@@ -113,6 +144,7 @@ struct UsageDlgState {
 
     bool cli_loading = false;
     bool ide_open_cached = false;
+    bool agy_cli_available = true;
     DWORD cli_start_tick = 0;
     int cli_anim_tick = 0;
     float gauge_anim = 0.0f;
@@ -171,14 +203,21 @@ void build_usage_layout(UsageDlgState* st, float fw) {
     st->well_paste = Gdiplus::RectF(pad, 352.0f, full_w, 122.0f);
 
     float btn_y1 = 490.0f;
-    float btn_y2 = 540.0f;
+    float btn_y2 = 562.0f;
     st->buttons = {
         {UBTN_PARSE_SAVE,  "usage_parse_save", theme::mirror_rect({pad, btn_y1, 138.0f, 36.0f}, fw, rtl), true, false},
         {UBTN_AUTO_CLI,    "usage_auto_cli",   theme::mirror_rect({pad + 144.0f, btn_y1, 142.0f, 36.0f}, fw, rtl), false, false},
         {UBTN_CHECK_LOCAL, "usage_read_local", theme::mirror_rect({pad + 292.0f, btn_y1, 152.0f, 36.0f}, fw, rtl), false, false},
         {UBTN_CLEAR,       "usage_clear",      theme::mirror_rect({fw - pad - 88.0f, btn_y1, 88.0f, 36.0f}, fw, rtl), false, true},
-        {UBTN_CLOSE,       "dlg_close",        theme::mirror_rect({fw - pad - 114.0f, btn_y2, 114.0f, 34.0f}, fw, rtl), false, false}
     };
+    if (!st->agy_cli_available) {
+        st->buttons.push_back(
+            {UBTN_COPY_AGY_CMD, "usage_copy_agy_cmd", theme::mirror_rect({pad, btn_y2, 228.0f, 34.0f}, fw, rtl), false, false}
+        );
+    }
+    st->buttons.push_back(
+        {UBTN_CLOSE, "dlg_close", theme::mirror_rect({fw - pad - 114.0f, btn_y2, 114.0f, 34.0f}, fw, rtl), false, false}
+    );
 }
 
 LRESULT CALLBACK usage_dlg_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
@@ -196,6 +235,7 @@ LRESULT CALLBACK usage_dlg_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 
             st->font = create_ui_font(9, false, st->i18n ? st->i18n->is_rtl() : false);
             st->input_brush = CreateSolidBrush(theme::CrSurfaceInput());
+            st->agy_cli_available = is_agy_cli_available();
             build_usage_layout(st, fw);
 
             HINSTANCE hi = GetModuleHandleW(nullptr);
@@ -212,7 +252,7 @@ LRESULT CALLBACK usage_dlg_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             theme::apply_dark_control_theme(st->edit_paste);
 
             st->ide_open_cached = usage_is_ide_open(st);
-            if (!is_agy_cli_available() && st->feedback_line.empty()) {
+            if (!st->agy_cli_available && st->feedback_line.empty()) {
                 st->feedback_line = (st->i18n && st->i18n->is_rtl())
                     ? L"ابزار agy نصب نیست — برای آپدیت خودکار در PowerShell بزنید: irm https://antigravity.google/cli/install.ps1 | iex (یا متن را بالا Paste کنید)"
                     : L"agy CLI not found — install in PowerShell: irm https://antigravity.google/cli/install.ps1 | iex (or paste usage above)";
@@ -480,10 +520,10 @@ LRESULT CALLBACK usage_dlg_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                          Gdiplus::RectF(pad + 2.0f, 328.0f, fw - pad * 2.0f, 22.0f), &sf_l, &br_sec);
             theme::draw_glass_well(g, st->well_paste, 10.0f);
 
-            // Feedback line on bottom-left/right
+            // Feedback line (dedicated full-width row above bottom action buttons)
             if (!st->feedback_line.empty()) {
                 Gdiplus::RectF fbr = theme::mirror_rect(
-                    Gdiplus::RectF(pad, 542.0f, fw - pad * 2.0f - 126.0f, 30.0f), fw, rtl);
+                    Gdiplus::RectF(pad, 534.0f, fw - pad * 2.0f, 22.0f), fw, rtl);
                 g.DrawString(st->feedback_line.c_str(), -1, &f_sm, fbr, &sf_l,
                              st->feedback_is_err ? &br_err : &br_acc);
             }
@@ -636,6 +676,19 @@ LRESULT CALLBACK usage_dlg_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                     st->feedback_is_err = false;
                 }
                 InvalidateRect(hwnd, nullptr, FALSE);
+            } else if (clicked == UBTN_COPY_AGY_CMD) {
+                if (copy_wide_text_to_clipboard(hwnd, kAgyInstallCmdW)) {
+                    st->feedback_line = st->i18n->is_rtl()
+                        ? L"دستور نصب agy در کلیپ‌بورد کپی شد — در PowerShell جای‌گذاری کنید."
+                        : L"Copied agy install command to clipboard — paste it in PowerShell.";
+                    st->feedback_is_err = false;
+                } else {
+                    st->feedback_line = st->i18n->is_rtl()
+                        ? L"کپی در کلیپ‌بورد ناموفق بود."
+                        : L"Failed to copy command to clipboard.";
+                    st->feedback_is_err = true;
+                }
+                InvalidateRect(hwnd, nullptr, FALSE);
             } else if (clicked == UBTN_CLEAR) {
                 st->engine->clear_profile_quota(st->profile_id);
                 {
@@ -715,7 +768,7 @@ LRESULT CALLBACK usage_dlg_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                                    L") متعلق به کارت «" + other_lbl + L"» است، نه این کارت.\n\n"
                                    L"برای جلوگیری از قاطی شدن سهمیه‌ها، اول به اکانت درست سوییچ کنید.")
                                 : (L"Save blocked — Account mismatch detected!\n\nThe active CLI email (" + em_live +
-                                   L") is bound to "" + other_lbl + L"", not this card.\n\n"
+                                   L") is bound to \"" + other_lbl + L"\", not this card.\n\n"
                                    L"Switch to the matching account first to avoid mixing up quotas.");
                         } else {
                             std::wstring em_exp = utf8_to_wide(mask_email_for_display(chk.expected_email));
@@ -754,9 +807,15 @@ LRESULT CALLBACK usage_dlg_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                     st->feedback_line = st->i18n->trw("usage_cli_ok");
                     st->feedback_is_err = false;
                     if (st->status_msg) *st->status_msg = st->i18n->tr("usage_cli_ok");
-                } else if (!cli.cli_found || cli.error_code == "cli_not_found") {
+                } else if (!cli.cli_found || cli.error_code == kAgyErrorCliNotFound) {
                     st->feedback_line = st->i18n->trw("usage_cli_missing");
                     st->feedback_is_err = true;
+                    if (st->agy_cli_available) {
+                        st->agy_cli_available = false;
+                        RECT cur_rc{};
+                        GetClientRect(hwnd, &cur_rc);
+                        build_usage_layout(st, static_cast<float>(std::max(1L, cur_rc.right - cur_rc.left)));
+                    }
                 } else {
                     st->feedback_line = st->i18n->trw("usage_cli_empty");
                     st->feedback_is_err = true;
@@ -821,7 +880,7 @@ bool show_usage_dialog(HWND parent,
 
     RECT prc{};
     GetWindowRect(parent, &prc);
-    int w = 680, h = 656;
+    int w = 680, h = 672;
     int x = prc.left + ((prc.right - prc.left) - w) / 2;
     int y = prc.top + ((prc.bottom - prc.top) - h) / 2;
 

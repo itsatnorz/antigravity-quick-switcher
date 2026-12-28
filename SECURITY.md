@@ -12,7 +12,7 @@
 Antigravity Quick Switcher is a **local-first, offline** Windows desktop utility for managing multiple local Antigravity IDE profiles.
 
 ### What the application DOES touch
-- **SnapshotSwap mode** copies and restores a strict allowlist of 6 local Antigravity IDE session files (`User/globalStorage/state.vscdb`, `state.vscdb.backup`, `storage.json`, `Local State`, `Network/Cookies`, `Cookies`) plus matching local Windows Credential Manager entries for Antigravity IDE (`credential.dpapi`, protected with Windows DPAPI `CryptProtectData` for the current user).
+- **SnapshotSwap mode** copies and restores a strict allowlist of 6 local Antigravity IDE session files (`User/globalStorage/state.vscdb`, `User/globalStorage/state.vscdb-wal`, `User/globalStorage/state.vscdb-shm`, `User/globalStorage/storage.json`, `Local State`, `Network/Cookies`) plus matching local Windows Credential Manager entries for Antigravity IDE (`credential.dpapi`, protected with Windows DPAPI `CryptProtectData` for the current user).
 - **IsolatedDataDir mode** launches Antigravity IDE with a separate `--user-data-dir` per profile without copying files across profiles.
 - **Profile & backup directories** under `%LOCALAPPDATA%\AntigravityQuickSwitcher\` are created with owner-only NTFS ACLs (`apply_owner_only_acl`), and automatic pre-switch backups are pruned to the newest 10 entries.
 - **Note on at-rest protection**: `credential.dpapi` is encrypted with Windows DPAPI (CurrentUser scope). Copied session files (`state.vscdb`, `Cookies`) are protected by the user's owner-only NTFS directory ACL, not full-file DPAPI re-encryption.

@@ -1,9 +1,10 @@
-# Antigravity Quick Switcher — IDE Status Bar Companion (v2.2.3)
+# Antigravity Quick Switcher — IDE Status Bar Companion (v1.0.0)
 
-A tiny, zero-dependency, **strictly read-only** status bar companion for **Antigravity IDE** (and VS Code).
+A tiny, zero-dependency status bar companion for **Antigravity IDE** (and VS Code). It reads local state (`config.json`, `cli_bindings.json`, `pending_handoff.json`), writes VS Code `globalState` for handoff deduplication, and can query read-only `agy usage --json` / `agy login --status` when the desktop app is closed.
 
 - **Shows active account + Weekly & 5-Hour quota** right in the bottom-right status bar (displays `W:0% (Starter)` cleanly for Free/Starter accounts without a 5-hour cap).
-- **1-Click Safe Switch Handoff**: Click the status bar item to open a QuickPick of all saved accounts; selecting another account sends `--focus-account <id>` to `AntigravityQuickSwitcher.exe`, opening our modern Pre-Switch confirmation dialog safely without touching OAuth tokens.
+- **Standalone Live Quota Fallback**: If `AntigravityQuickSwitcher.exe` is closed (`config.json` older than 60s), the companion polls `agy usage --json` (and `agy login --status` when needed for `cli_bindings.json` matching) at most once every 60s with a short timeout and hidden window. If `agy` is unavailable or fails, it displays an `Offline` status indicator (`$(history)`) with the last saved quota and a helpful tooltip.
+- **1-Click Safe Switch Handoff**: Click the status bar item to open a QuickPick of all saved accounts; selecting another account sends `--focus-account <id>` to `AntigravityQuickSwitcher.exe`, opening our Pre-Switch confirmation dialog for a strict 6-file local allowlist snapshot swap (with automatic rollback) and DPAPI-protected credential handling.
 
 ---
 
@@ -13,7 +14,7 @@ A tiny, zero-dependency, **strictly read-only** status bar companion for **Antig
 1. Open **Antigravity IDE**.
 2. Open the **Extensions** panel (`Ctrl+Shift+X`).
 3. Click the **`...`** menu at the top-right of the Extensions panel and choose **`Install from VSIX...`**.
-4. Select `AntigravityQuickSwitcher-Companion-2.2.3.vsix`.
+4. Select `AntigravityQuickSwitcher-Companion-1.0.0.vsix`.
 5. Reload the window (`Ctrl+Shift+P` → `Developer: Reload Window`).
 
 ### Method 2 — 1-Click PowerShell Script
@@ -21,7 +22,7 @@ Run `install-extension.ps1` in PowerShell:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install-extension.ps1
 ```
-This installs the extension directly into `%USERPROFILE%\.antigravity\extensions\` (and `.vscode\extensions\` if present), then reload Antigravity IDE.
+This installs `AntigravityQuickSwitcher-Companion-*.vsix` via Antigravity IDE's CLI at `%LOCALAPPDATA%\Programs\Antigravity IDE\bin\antigravity-ide.cmd` (or `antigravity.cmd`). If neither CLI is found, install manually via `Ctrl+Shift+P` → `Extensions: Install from VSIX...`.
 
 ---
 

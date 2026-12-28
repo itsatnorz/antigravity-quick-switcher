@@ -136,39 +136,82 @@ public static class AqsWin32Check {
 }
 '@
 
+function Invoke-AqsCli {
+    param(
+        [string]$FilePath,
+        [string[]]$Arguments
+    )
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = (Resolve-Path $FilePath).Path
+    $psi.Arguments = ($Arguments -join " ")
+    $psi.UseShellExecute = $false
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $psi.CreateNoWindow = $true
+    $psi.StandardOutputEncoding = [System.Text.Encoding]::UTF8
+    $psi.StandardErrorEncoding = [System.Text.Encoding]::UTF8
+    if ($env:AQS_STORAGE_DIR) {
+        $psi.Environment["AQS_STORAGE_DIR"] = $env:AQS_STORAGE_DIR
+    }
+    $p = New-Object System.Diagnostics.Process
+    $p.StartInfo = $psi
+    $null = $p.Start()
+    $stdoutTask = $p.StandardOutput.ReadToEndAsync()
+    $stderrTask = $p.StandardError.ReadToEndAsync()
+    $exited = $p.WaitForExit(15000)
+    if (-not $exited) {
+        try { $p.Kill() } catch {}
+    }
+    $stdout = $stdoutTask.GetAwaiter().GetResult()
+    $stderr = $stderrTask.GetAwaiter().GetResult()
+    $code = if ($exited) { $p.ExitCode } else { -1 }
+    $p.Dispose()
+    return [pscustomobject]@{
+        ExitCode = $code
+        StdOut   = $stdout.Trim()
+        StdErr   = $stderr.Trim()
+        TimedOut = (-not $exited)
+    }
+}
+
 $tempAppData = Join-Path ([System.IO.Path]::GetTempPath()) ("aqs_smoke_" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $tempAppData -Force | Out-Null
 $origStorageDir = $env:AQS_STORAGE_DIR
 $env:AQS_STORAGE_DIR = $tempAppData
 
 try {
-    $verOut = (& $exePath --version | Out-String).Trim()
-    Assert-Check "CLI --version reports $ExpectedVersion" ($verOut -like "*$ExpectedVersion*") $verOut
+    $verRes = Invoke-AqsCli -FilePath $exePath -Arguments @("--version")
+    Assert-Check "CLI --version reports $ExpectedVersion" (($verRes.ExitCode -eq 0) -and ($verRes.StdOut -like "*$ExpectedVersion*")) "Exit=$($verRes.ExitCode) Out='$($verRes.StdOut)' Err='$($verRes.StdErr)'"
 
-    $helpOut = (& $exePath --help | Out-String).Trim()
-    Assert-Check "CLI --help lists --usage and --status" (($helpOut -like "*--usage*") -and ($helpOut -like "*--status*"))
+    $helpRes = Invoke-AqsCli -FilePath $exePath -Arguments @("--help")
+    Assert-Check "CLI --help lists --usage and --status" (($helpRes.ExitCode -eq 0) -and ($helpRes.StdOut -like "*--usage*") -and ($helpRes.StdOut -like "*--status*")) "Exit=$($helpRes.ExitCode)"
 
-    $statusOut = (& $exePath --status | Out-String).Trim()
-    Assert-Check "CLI --status executes cleanly and reports IDE & Saved Accounts" (($statusOut -like "*IDE:*") -and ($statusOut -like "*Saved Accounts:*")) $statusOut
+    $earlyFiles = @(Get-ChildItem -Path $tempAppData -Force -ErrorAction SilentlyContinue)
+    Assert-Check "CLI --version/--help create zero files in AQS_STORAGE_DIR" ($earlyFiles.Count -eq 0) "Found $($earlyFiles.Count) item(s)"
 
-    $jsonRaw = (& $exePath --usage --json | Out-String).Trim()
+    $statusRes = Invoke-AqsCli -FilePath $exePath -Arguments @("--status")
+    Assert-Check "CLI --status executes cleanly and reports IDE & Saved Accounts" (($statusRes.ExitCode -eq 0) -and ($statusRes.StdOut -like "*IDE:*") -and ($statusRes.StdOut -like "*Saved Accounts:*")) $statusRes.StdOut
+
+    $jsonRes = Invoke-AqsCli -FilePath $exePath -Arguments @("--usage", "--json")
     $jsonValid = $false
-    try {
-        $parsed = $jsonRaw | ConvertFrom-Json
-        $jsonValid = ($null -ne $parsed.accounts)
-    } catch {
-        $jsonValid = $false
+    if ($jsonRes.ExitCode -eq 0 -and -not [string]::IsNullOrWhiteSpace($jsonRes.StdOut)) {
+        try {
+            $parsed = $jsonRes.StdOut | ConvertFrom-Json
+            $jsonValid = ($null -ne $parsed.accounts)
+        } catch {
+            $jsonValid = $false
+        }
     }
-    Assert-Check "CLI --usage --json returns valid JSON with accounts array" $jsonValid
+    Assert-Check "CLI --usage --json returns valid JSON with accounts array" $jsonValid "Exit=$($jsonRes.ExitCode)"
 
     # 5. Live Win32 GUI Smoke Test (Launch -> Verify Window Style & Resizability -> IPC -> Graceful Close)
     if (-not ([System.Management.Automation.PSTypeName]'AqsWin32Check').Type) {
         Add-Type -TypeDefinition $win32TypeDef
     }
 
-    $proc = Start-Process -FilePath $exePath -PassThru
+    $proc = Start-Process -FilePath (Resolve-Path $exePath).Path -PassThru
     $hwnd = [IntPtr]::Zero
-    for ($i = 0; $i -lt 40; $i++) {
+    for ($i = 0; $i -lt 60; $i++) {
         Start-Sleep -Milliseconds 200
         $proc.Refresh()
         if ($proc.HasExited) { break }
@@ -189,7 +232,7 @@ try {
         Assert-Check "Main window reports valid Windows DPI" ($winDpi -ge 96) "Window DPI=$winDpi"
 
         # Single-instance IPC check: launching with --focus-account should forward WM_COPYDATA and exit cleanly
-        $ipcProc = Start-Process -FilePath $exePath -ArgumentList "--focus-account", "acc_smoke_test" -PassThru
+        $ipcProc = Start-Process -FilePath (Resolve-Path $exePath).Path -ArgumentList "--focus-account acc_smoke_test" -PassThru
         $ipcExited = $ipcProc.WaitForExit(5000)
         Assert-Check "Single-instance --focus-account IPC exits cleanly without duplicate window" ($ipcExited -and $ipcProc.ExitCode -eq 0) "ExitCode=$($ipcProc.ExitCode)"
 
@@ -198,6 +241,7 @@ try {
         $closed = $proc.WaitForExit(5000)
         if (-not $closed) {
             $proc.Kill()
+            $null = $proc.WaitForExit(3000)
         }
         Assert-Check "Main window closes gracefully on WM_CLOSE" $closed
     }
@@ -220,13 +264,16 @@ if ($InteractiveChecklist) {
 if ($TestSilentInstaller -and (Test-Path $setupPath)) {
     $nsisDir = Join-Path ([System.IO.Path]::GetTempPath()) ("aqs_nsis_test_" + [guid]::NewGuid().ToString("N").Substring(0, 8))
     try {
-        $instProc = Start-Process -FilePath (Resolve-Path $setupPath) -ArgumentList "/S", "/D=$nsisDir" -Wait -PassThru
+        $setupFull = (Resolve-Path $setupPath).Path
+        # Pass /D= unquoted as the final argument (NSIS requirement even when path contains spaces)
+        $instProc = Start-Process -FilePath $setupFull -ArgumentList "/S /D=$nsisDir" -Wait -PassThru
         Assert-Check "NSIS silent install exits with code 0" ($instProc.ExitCode -eq 0) "ExitCode=$($instProc.ExitCode), Dir=$nsisDir"
         $instExe = Join-Path $nsisDir "AntigravityQuickSwitcher.exe"
         $uninstExe = Join-Path $nsisDir "Uninstall.exe"
         Assert-Check "NSIS silent install creates main EXE and Uninstall.exe" ((Test-Path $instExe) -and (Test-Path $uninstExe)) $instExe
         if (Test-Path $uninstExe) {
-            $unProc = Start-Process -FilePath $uninstExe -ArgumentList "/S", "_?=$nsisDir" -Wait -PassThru
+            # Pass _?= unquoted as the final argument so Uninstall.exe runs synchronously in place
+            $unProc = Start-Process -FilePath $uninstExe -ArgumentList "/S _?=$nsisDir" -Wait -PassThru
             Assert-Check "NSIS silent uninstall exits with code 0" ($unProc.ExitCode -eq 0) "ExitCode=$($unProc.ExitCode)"
             Start-Sleep -Milliseconds 500
             Assert-Check "NSIS silent uninstall removes main EXE" (-not (Test-Path $instExe)) $instExe

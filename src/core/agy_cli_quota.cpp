@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdio>
 #include <ctime>
+#include <cwchar>
 #include <fstream>
 #include <regex>
 #include <sstream>
@@ -220,6 +221,55 @@ void drain_pipe_nonblocking(HANDLE pipe_r, std::string& out_str) {
     }
 }
 
+bool ends_with_ci(const std::wstring& s, const wchar_t* suffix) {
+    size_t slen = wcslen(suffix);
+    if (s.size() < slen) return false;
+    size_t off = s.size() - slen;
+    for (size_t i = 0; i < slen; ++i) {
+        wchar_t a = s[off + i];
+        wchar_t b = suffix[i];
+        if (a >= L'A' && a <= L'Z') a = static_cast<wchar_t>(a - L'A' + L'a');
+        if (b >= L'A' && b <= L'Z') b = static_cast<wchar_t>(b - L'A' + L'a');
+        if (a != b) return false;
+    }
+    return true;
+}
+
+std::vector<std::wstring> agy_fallback_candidates_win() {
+    std::vector<std::wstring> candidates;
+    wchar_t local_app[MAX_PATH] = {};
+    DWORD n = GetEnvironmentVariableW(L"LOCALAPPDATA", local_app, MAX_PATH);
+    if (n > 0 && n < MAX_PATH) {
+        std::wstring la(local_app);
+        candidates.push_back(la + L"\\agy\\bin\\agy.exe");
+        candidates.push_back(la + L"\\Programs\\Antigravity IDE\\bin\\agy.cmd");
+        candidates.push_back(la + L"\\Programs\\Antigravity IDE\\resources\\app\\bin\\agy.cmd");
+    }
+    wchar_t user_prof[MAX_PATH] = {};
+    DWORD u = GetEnvironmentVariableW(L"USERPROFILE", user_prof, MAX_PATH);
+    if (u > 0 && u < MAX_PATH) {
+        candidates.push_back(std::wstring(user_prof) + L"\\.antigravity\\bin\\agy.exe");
+    }
+    return candidates;
+}
+
+std::wstring resolve_agy_executable_win() {
+    wchar_t found_buf[MAX_PATH] = {};
+    if (SearchPathW(nullptr, L"agy", L".exe", MAX_PATH, found_buf, nullptr) > 0) {
+        return std::wstring(found_buf);
+    }
+    if (SearchPathW(nullptr, L"agy", L".cmd", MAX_PATH, found_buf, nullptr) > 0) {
+        return std::wstring(found_buf);
+    }
+    for (const auto& cand : agy_fallback_candidates_win()) {
+        DWORD attr = GetFileAttributesW(cand.c_str());
+        if (attr != INVALID_FILE_ATTRIBUTES && !(attr & FILE_ATTRIBUTE_DIRECTORY)) {
+            return cand;
+        }
+    }
+    return L"";
+}
+
 bool run_agy_args_win_once(const std::wstring& exe_path,
                            const std::wstring& args,
                            DWORD timeout_ms,
@@ -262,7 +312,27 @@ bool run_agy_args_win_once(const std::wstring& exe_path,
     si.hStdError = err_w;
 
     PROCESS_INFORMATION pi{};
-    std::wstring cmd = L"\"" + exe_path + L"\" " + args;
+    std::wstring cmd;
+    if (ends_with_ci(exe_path, L".cmd") || ends_with_ci(exe_path, L".bat")) {
+        for (wchar_t c : args) {
+            if (c == L'&' || c == L'|' || c == L';' || c == L'<' || c == L'>' ||
+                c == L'^' || c == L'\r' || c == L'\n' || c == L'"') {
+                CloseHandle(out_r);
+                CloseHandle(out_w);
+                CloseHandle(err_r);
+                CloseHandle(err_w);
+                if (nul_in != INVALID_HANDLE_VALUE) CloseHandle(nul_in);
+                out_diag = "Unsafe characters rejected for cmd wrapper";
+                return false;
+            }
+        }
+        wchar_t comspec[MAX_PATH] = {};
+        DWORD cs_len = GetEnvironmentVariableW(L"COMSPEC", comspec, MAX_PATH);
+        std::wstring cmd_exe = (cs_len > 0 && cs_len < MAX_PATH) ? std::wstring(comspec) : L"cmd.exe";
+        cmd = L"\"" + cmd_exe + L"\" /D /S /C \"\"" + exe_path + L"\" " + args + L"\"";
+    } else {
+        cmd = L"\"" + exe_path + L"\" " + args;
+    }
     std::vector<wchar_t> cmd_buf(cmd.begin(), cmd.end());
     cmd_buf.push_back(L'\0');
 
@@ -333,32 +403,16 @@ bool run_agy_subcommand(const std::string& agy_executable,
     if (agy_executable.empty()) return false;
 
 #ifdef _WIN32
-    std::wstring wexe = utf8_to_wide(agy_executable);
     std::wstring wargs(subargs.begin(), subargs.end());
-    if (run_agy_args_win_once(wexe, wargs, static_cast<DWORD>(timeout_ms), out_stdout, out_diag, out_found)) {
-        return true;
+    std::wstring wexe = (agy_executable == "agy")
+        ? resolve_agy_executable_win()
+        : utf8_to_wide(agy_executable);
+    if (wexe.empty()) {
+        out_found = false;
+        out_diag = "agy CLI not found in PATH or fallback locations";
+        return false;
     }
-    if (!out_found && agy_executable == "agy") {
-        std::vector<std::wstring> candidates;
-        wchar_t local_app[MAX_PATH] = {};
-        DWORD n = GetEnvironmentVariableW(L"LOCALAPPDATA", local_app, MAX_PATH);
-        if (n > 0 && n < MAX_PATH) {
-            std::wstring la(local_app);
-            candidates.push_back(la + L"\\agy\\bin\\agy.exe");
-        }
-        wchar_t user_prof[MAX_PATH] = {};
-        DWORD u = GetEnvironmentVariableW(L"USERPROFILE", user_prof, MAX_PATH);
-        if (u > 0 && u < MAX_PATH) {
-            candidates.push_back(std::wstring(user_prof) + L"\\.antigravity\\bin\\agy.exe");
-        }
-        for (const auto& cand : candidates) {
-            if (GetFileAttributesW(cand.c_str()) != INVALID_FILE_ATTRIBUTES) {
-                return run_agy_args_win_once(cand, wargs, static_cast<DWORD>(timeout_ms),
-                                             out_stdout, out_diag, out_found);
-            }
-        }
-    }
-    return false;
+    return run_agy_args_win_once(wexe, wargs, static_cast<DWORD>(timeout_ms), out_stdout, out_diag, out_found);
 #else
     (void)timeout_ms;
     for (char c : agy_executable) {
@@ -560,7 +614,7 @@ AgyCliQuotaResult fetch_quota_from_agy_cli(int64_t captured_epoch,
     bool ok = run_agy_subcommand(agy_executable, "usage --json", 40000, stdout_text, diag_text, found);
     res.cli_found = found;
     if (!found) {
-        res.error_code = "cli_not_found";
+        res.error_code = kAgyErrorCliNotFound;
         res.raw_excerpt = diag_text;
         return res;
     }
@@ -698,29 +752,7 @@ bool CliAccountBindingStore::clear_binding(const std::string& profile_id) {
 
 bool is_agy_cli_available() {
 #ifdef _WIN32
-    wchar_t found_buf[MAX_PATH] = {};
-    if (SearchPathW(nullptr, L"agy", L".exe", MAX_PATH, found_buf, nullptr) > 0) return true;
-    if (SearchPathW(nullptr, L"agy", L".cmd", MAX_PATH, found_buf, nullptr) > 0) return true;
-    wchar_t local_app[MAX_PATH] = {};
-    DWORD n = GetEnvironmentVariableW(L"LOCALAPPDATA", local_app, MAX_PATH);
-    if (n > 0 && n < MAX_PATH) {
-        std::wstring la(local_app);
-        const std::wstring paths[] = {
-            la + L"\\agy\\bin\\agy.exe",
-            la + L"\\Programs\\Antigravity IDE\\bin\\agy.cmd",
-            la + L"\\Programs\\Antigravity IDE\\resources\\app\\bin\\agy.cmd"
-        };
-        for (const auto& p : paths) {
-            if (GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES) return true;
-        }
-    }
-    wchar_t user_prof[MAX_PATH] = {};
-    DWORD u = GetEnvironmentVariableW(L"USERPROFILE", user_prof, MAX_PATH);
-    if (u > 0 && u < MAX_PATH) {
-        std::wstring p = std::wstring(user_prof) + L"\\.antigravity\\bin\\agy.exe";
-        if (GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES) return true;
-    }
-    return false;
+    return !resolve_agy_executable_win().empty();
 #else
     return false;
 #endif

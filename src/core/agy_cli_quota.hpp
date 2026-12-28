@@ -9,6 +9,8 @@
 
 namespace aqs {
 
+inline constexpr const char* kAgyErrorCliNotFound = "cli_not_found";
+
 struct AgyCliQuotaResult {
     bool ok = false;
     bool cli_found = false;
