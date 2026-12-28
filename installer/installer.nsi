@@ -47,8 +47,9 @@ RequestExecutionLevel user
 !insertmacro MUI_LANGUAGE "Farsi"
 
 Function .onInit
-  IfSilent +2 0
+  ${IfNot} ${Silent}
     !insertmacro MUI_LANGDLL_DISPLAY
+  ${EndIf}
 FunctionEnd
 
 Function WaitGracefulClose
@@ -64,10 +65,12 @@ Function WaitGracefulClose
     Sleep 500
     IntOp $0 $0 + 1
   ${Loop}
-  IfSilent 0 +2
+  ${If} ${Silent}
     Abort "Antigravity Quick Switcher is still running; please close it before installing."
-  MessageBox MB_OK|MB_ICONEXCLAMATION "Antigravity Quick Switcher is still running. Please close it cleanly and re-run setup."
-  Abort
+  ${Else}
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Antigravity Quick Switcher is still running. Please close it cleanly and re-run setup."
+    Abort
+  ${EndIf}
 FunctionEnd
 
 Function un.WaitGracefulClose
@@ -83,10 +86,12 @@ Function un.WaitGracefulClose
     Sleep 500
     IntOp $0 $0 + 1
   ${Loop}
-  IfSilent 0 +2
+  ${If} ${Silent}
     Abort "Antigravity Quick Switcher is still running; please close it before uninstalling."
-  MessageBox MB_OK|MB_ICONEXCLAMATION "Antigravity Quick Switcher is still running. Please close it cleanly and re-run uninstall."
-  Abort
+  ${Else}
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Antigravity Quick Switcher is still running. Please close it cleanly and re-run uninstall."
+    Abort
+  ${EndIf}
 FunctionEnd
 
 Section "Antigravity Quick Switcher (Required)" SecMain

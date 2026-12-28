@@ -266,15 +266,25 @@ if ($TestSilentInstaller -and (Test-Path $setupPath)) {
     try {
         $setupFull = (Resolve-Path $setupPath).Path
         # Pass /D= unquoted as the final argument (NSIS requirement even when path contains spaces)
-        $instProc = Start-Process -FilePath $setupFull -ArgumentList "/S /D=$nsisDir" -Wait -PassThru
-        Assert-Check "NSIS silent install exits with code 0" ($instProc.ExitCode -eq 0) "ExitCode=$($instProc.ExitCode), Dir=$nsisDir"
+        $instProc = Start-Process -FilePath $setupFull -ArgumentList "/S /D=$nsisDir" -PassThru
+        $instDone = $instProc.WaitForExit(60000)
+        if (-not $instDone) {
+            try { $instProc.Kill() } catch {}
+            $null = $instProc.WaitForExit(5000)
+        }
+        Assert-Check "NSIS silent install exits with code 0" ($instDone -and $instProc.ExitCode -eq 0) "TimedOut=$(-not $instDone), ExitCode=$(if ($instDone) { $instProc.ExitCode } else { 'N/A' }), Dir=$nsisDir"
         $instExe = Join-Path $nsisDir "AntigravityQuickSwitcher.exe"
         $uninstExe = Join-Path $nsisDir "Uninstall.exe"
         Assert-Check "NSIS silent install creates main EXE and Uninstall.exe" ((Test-Path $instExe) -and (Test-Path $uninstExe)) $instExe
         if (Test-Path $uninstExe) {
             # Pass _?= unquoted as the final argument so Uninstall.exe runs synchronously in place
-            $unProc = Start-Process -FilePath $uninstExe -ArgumentList "/S _?=$nsisDir" -Wait -PassThru
-            Assert-Check "NSIS silent uninstall exits with code 0" ($unProc.ExitCode -eq 0) "ExitCode=$($unProc.ExitCode)"
+            $unProc = Start-Process -FilePath $uninstExe -ArgumentList "/S _?=$nsisDir" -PassThru
+            $unDone = $unProc.WaitForExit(60000)
+            if (-not $unDone) {
+                try { $unProc.Kill() } catch {}
+                $null = $unProc.WaitForExit(5000)
+            }
+            Assert-Check "NSIS silent uninstall exits with code 0" ($unDone -and $unProc.ExitCode -eq 0) "TimedOut=$(-not $unDone), ExitCode=$(if ($unDone) { $unProc.ExitCode } else { 'N/A' })"
             Start-Sleep -Milliseconds 500
             Assert-Check "NSIS silent uninstall removes main EXE" (-not (Test-Path $instExe)) $instExe
         }
