@@ -114,6 +114,12 @@ powershell -ExecutionPolicy Bypass -File scripts/verify_windows_ui.ps1 -BuildDir
 
 ---
 
+## گزارش مشکل و پیشنهاد
+
+این برنامه کاملاً آفلاین است و هیچ تله‌متری یا گزارشی به بیرون نمی‌فرستد. اگر به باگی برخوردید، آپدیت جدید IDE مشکلی ایجاد کرد یا ایده‌ای برای نسخه‌های بعدی دارید، یک [Issue](https://github.com/itsatnorz/antigravity-quick-switcher/issues/new/choose) باز کنید یا در بخش [Discussions](https://github.com/itsatnorz/antigravity-quick-switcher/discussions) بنویسید.
+
+---
+
 ## مجوز
 
 منتشرشده تحت مجوز MIT — فایل [LICENSE](LICENSE) را ببینید.
