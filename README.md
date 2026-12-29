@@ -6,11 +6,11 @@
 
 🇬🇧 **English** | 🇮🇷 [فارسی (README.fa.md)](README.fa.md)
 
-Small desktop tools, built honest — no telemetry, no claims the code cannot back up. Read the code before believing the README.
+Switches between your local **Antigravity IDE** accounts on Windows 11, keeps track of weekly and 5-hour quotas, and copies your active project context when you jump to another account.
 
-**Antigravity Quick Switcher** is a native **C++20 / Win32 + GDI+** utility for Windows 11 (x64) that switches between multiple local **Antigravity IDE** accounts, tracks weekly and 5-hour quotas, and hands off active workspace context without touching anything outside a documented allowlist.
+Built with **C++20 / Win32 + GDI+** (no Electron, no runtime, no telemetry). It only touches a documented allowlist of 6 local session files plus the matching DPAPI credential.
 
-> **Persian RTL support is a first-class citizen, not a patch applied later.** Vazirmatn is embedded directly in the binary, and every dialog, chart, and handoff prompt is laid out for both Persian (RTL) and English (LTR).
+Persian (RTL, with Vazirmatn built in) and English (LTR) both work properly from the start, not bolted on later.
 
 ---
 
