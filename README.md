@@ -4,8 +4,8 @@
 [![Release](https://img.shields.io/github/v/release/itsatnorz/antigravity-quick-switcher)](https://github.com/itsatnorz/antigravity-quick-switcher/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/itsatnorz/antigravity-quick-switcher/total)](https://github.com/itsatnorz/antigravity-quick-switcher/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Platform: Windows 10/11 x64](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D4.svg)](#نصب)
-[![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C.svg)](#ساخت-از-سورس)
+[![Platform: Windows 10/11 x64](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D4.svg)](#-نصب)
+[![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C.svg)](#️-ساخت-از-سورس)
 
 🇮🇷 فارسی | [🇬🇧 English](README.en.md)
 
