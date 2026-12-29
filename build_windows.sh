@@ -114,7 +114,7 @@ with zipfile.ZipFile(out_vsix, "w", zipfile.ZIP_DEFLATED) as zf:
 print(f"Built: {out_vsix} ({out_vsix.stat().st_size} bytes)")
 PYEOF
 
-if command -v makensis >/dev/null 2>&1 && [ -f README.md ] && [ -f README.fa.md ] && [ -f LICENSE ] && [ -f SECURITY.md ] && [ -f docs/BACKUP_AND_RECOVERY.md ]; then
+if command -v makensis >/dev/null 2>&1 && [ -f README.md ] && [ -f README.en.md ] && [ -f LICENSE ] && [ -f SECURITY.md ] && [ -f docs/BACKUP_AND_RECOVERY.md ]; then
     echo "=== 5. Building Windows 11 Installer (NSIS) ==="
     makensis -V2 "-DAPP_VERSION=${VERSION}" installer/installer.nsi
     echo "Built: build/AntigravityQuickSwitcher-${VERSION}-Setup.exe ($(du -h build/AntigravityQuickSwitcher-${VERSION}-Setup.exe | cut -f1))"

@@ -52,7 +52,7 @@ forbidden_patterns = [
 
 scan_targets = [
     ROOT / "README.md",
-    ROOT / "README.fa.md",
+    ROOT / "README.en.md",
     ROOT / "SECURITY.md",
     ROOT / "install.ps1",
     ROOT / "ide-extension" / "package.json",
@@ -104,7 +104,7 @@ if r'L"\\antigravity ide\\antigravity' not in wp_src:
     errors.append("win_platform.cpp missing properly escaped \\\\antigravity ide\\\\antigravity process path check")
 
 # 5. Ensure repo_slug consistency (no stray YOUR_GITHUB_USER if repo_slug is already set, and all consumers match repo_slug)
-for rel in ("install.ps1", "README.md", "README.fa.md"):
+for rel in ("install.ps1", "README.md", "README.en.md"):
     p = ROOT / rel
     if not p.exists():
         continue

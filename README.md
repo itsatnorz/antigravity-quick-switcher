@@ -1,112 +1,112 @@
-# Antigravity Quick Switcher (v1.0.0)
+# آنتی‌گراویتی کوییک سوئیچر — Antigravity Quick Switcher (v1.0.0)
 
 [![CI](https://github.com/itsatnorz/antigravity-quick-switcher/actions/workflows/ci.yml/badge.svg)](https://github.com/itsatnorz/antigravity-quick-switcher/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Platform: Windows 11 x64](https://img.shields.io/badge/Platform-Windows%2011%20x64-0078D4.svg)](#installation)
+[![Platform: Windows 11 x64](https://img.shields.io/badge/Platform-Windows%2011%20x64-0078D4.svg)](#نصب)
 
-🇬🇧 **English** | 🇮🇷 [فارسی (README.fa.md)](README.fa.md)
+🇮🇷 فارسی | [🇬🇧 English](README.en.md)
 
-Switches between your local **Antigravity IDE** accounts on Windows 11, keeps track of weekly and 5-hour quotas, and copies your active project context when you jump to another account.
+روی ویندوز ۱۱ بین اکانت‌های محلی **Antigravity IDE** جابه‌جا شوید، سهمیه هفتگی و ۵ ساعته هر اکانت را ببینید و موقع عوض کردن حساب، خلاصه پروژه فعلی را آماده در کلیپ‌بورد تحویل بگیرید.
 
-Built with **C++20 / Win32 + GDI+** (no Electron, no runtime, no telemetry). It only touches a documented allowlist of 6 local session files plus the matching DPAPI credential.
+با **C++20 / Win32 + GDI+** ساخته شده؛ بدون Electron، بدون تله‌متری و بدون ادعای اضافه. فقط به ۶ فایل نشست مشخص در allowlist و ورودی متناظر DPAPI دست می‌زند.
 
-Persian (RTL, with Vazirmatn built in) and English (LTR) both work properly from the start, not bolted on later.
+فارسی (راست‌چین با فونت Vazirmatn داخل باینری) و انگلیسی (چپ‌چین) از اول کنار هم درست کار می‌کنند.
 
 ---
 
-## Screenshots
+## اسکرین‌شات‌های واقعی
 
-| Dark Mode & Smart Handoff | Live Quota Analytics |
+| انتقال هوشمند و تم تیره | آمار زنده سهمیه و نمودار مصرف |
 | :---: | :---: |
-| ![Smart Handoff Dialog](docs/screenshots/smart-handoff.png) | ![Quota Analytics](docs/screenshots/analytics-dark.png) |
+| ![پنجره انتقال هوشمند](docs/screenshots/smart-handoff.png) | ![پنجره آمار مصرف](docs/screenshots/analytics-dark.png) |
 
-**IDE Status Bar Companion** (bottom bar of Antigravity IDE):
+**اکستنشن نوار وضعیت Antigravity IDE** (نوار پایین ادیتور):
 
-![IDE Companion Status Bar](docs/screenshots/ide-companion.png)
-
----
-
-## What It Actually Does
-
-- **Offline Win32 Binary**: Compiled in C++20/Win32 + GDI+. No Electron, no .NET, no Python needed to run, and **zero `winhttp.dll` linked** — `AntigravityQuickSwitcher.exe` makes no outbound HTTP requests and sends no telemetry.
-- **Two Switch Modes**:
-  - **SnapshotSwap (default)**: Copies and restores a strict allowlist of 6 local Antigravity IDE session files plus the matching local Windows Credential Manager entry (`credential.dpapi`, encrypted with Windows DPAPI CurrentUser) with two-phase `.prev` commits and transactional rollback on failure.
-  - **IsolatedDataDir**: Launches Antigravity IDE with a separate `--user-data-dir` per account without moving files across profiles.
-- **Weekly & 5-Hour Quota Tracking**: Separate gauges, reset countdowns, and stepped history charts. Works with manual copy/paste from Antigravity IDE or optional local auto-sync via Google's official `agy` CLI (~15s activity-aware refresh).
-- **Smart Handoff & Checkpoints**: Reads the active workspace folder, Git branch and modified files (or the 5 most recently modified files when Git is absent), copies a Resume Prompt to the clipboard (**never injects into IDE chat**), and saves checkpoints locally. Optional 1-Click Local Git setup asks for confirmation first, adds secret patterns (`.env`, `*.key`, `*.pem`, etc.) to `.gitignore`, and aborts if sensitive filenames are staged.
-- **Companion Status Bar Extension (`.vsix`)**: Shows the active account and remaining quota inside Antigravity IDE and launches the desktop switcher (`aqsCompanion.exePath` is `machine`-scoped and disabled in untrusted workspaces).
-- **Bilingual & Lightweight**: Native Persian (RTL, embedded Vazirmatn) and English (LTR), Dark Slate & Light Orange themes, system tray menu, and global hotkey `Ctrl+Alt+S`.
+![نوار وضعیت اکستنشن IDE](docs/screenshots/ide-companion.png)
 
 ---
 
-## Prerequisites
+## دقیقاً چه کاری انجام می‌دهد
 
-1. **Windows 10/11 (64-bit x64)** and **Antigravity IDE**.
-2. *(Optional — for live quota auto-sync)* **Google Antigravity CLI (`agy`)**:
-   Account switching and manual Usage copy/paste work immediately without `agy`. To enable automatic quota sync, install `agy` in PowerShell:
+- **باینری کاملاً آفلاین Win32**: نوشته‌شده با C++20/Win32 و GDI+؛ بدون نیاز به Electron، .NET یا Python برای اجرا و **بدون لینک شدن `winhttp.dll`**. فایل اجرایی هیچ درخواست HTTP بیرونی یا تله‌متری ارسال نمی‌کند.
+- **دو حالت جابه‌جایی حساب**:
+  - **SnapshotSwap (پیش‌فرض)**: فقط فهرست مجاز ۶ فایل نشست محلی Antigravity IDE و ورودی متناظر در Windows Credential Manager (`credential.dpapi` رمزگذاری‌شده با DPAPI کاربر فعلی) را با کامیت دومرحله‌ای `.prev` و بازیابی تراکنشی (Rollback) جابه‌جا می‌کند.
+  - **IsolatedDataDir**: اجرای Antigravity IDE با مسیر `--user-data-dir` مجزا برای هر حساب بدون کپی کردن فایل بین پروفایل‌ها.
+- **پایش سهمیه هفتگی و ۵ ساعته**: نمودار و شمارش معکوس ریست جداگانه برای هر دو سهمیه با تاریخچه مصرف. هم با کپی/پیست دستی از بخش Usage کار می‌کند و هم با همگام‌سازی محلی خودکار از طریق `agy` CLI رسمی گوگل (حدود ۱۵ ثانیه پس از فعالیت).
+- **انتقال هوشمند (Smart Handoff) و چک‌پوینت‌ها**: پروژه فعال، شاخه Git و فایل‌های تغییرکرده (یا ۵ فایل اخیر در صورت نبود Git) را می‌خواند، پرامپت ادامه کار را فقط در کلیپ‌بورد کپی می‌کند (**هیچ تزریقی به چت IDE انجام نمی‌شود**) و در بخش تسک‌ها ذخیره می‌کند. فعال‌سازی اختیاری Git محلی با ۱ کلیک ابتدا تأیید صریح می‌گیرد، الگوهای فایل‌های حساس (`.env`، `*.key`، `*.pem` و ...) را به `.gitignore` اضافه می‌کند و در صورت وجود فایل حساس در Stage متوقف می‌شود.
+- **اکستنشن نوار وضعیت IDE (`.vsix`)**: نمایش حساب فعال و سهمیه در نوار پایین IDE و اجرای سریع سوئیچر (`aqsCompanion.exePath` محدود به `machine` است و در Workspaceهای نامطمئن غیرفعال می‌شود).
+- **دوزبانه و سبک**: فارسی بومی (RTL با Vazirmatn داخلی) و انگلیسی (LTR)، تم تیره و روشن، System Tray و کلید میانبر سراسری `Ctrl+Alt+S`.
+
+---
+
+## پیش‌نیازها
+
+1. **ویندوز ۱۰ یا ۱۱ (۶۴ بیتی x64)** و نصب بودن **Antigravity IDE**.
+2. *(اختیاری — برای همگام‌سازی خودکار سهمیه)* **Google Antigravity CLI (`agy`)**:
+   جابه‌جایی حساب و کپی/پیست دستی بخش Usage بدون `agy` هم کاملاً کار می‌کند. برای همگام‌سازی خودکار، در PowerShell اجرا کنید:
    ```powershell
    irm https://antigravity.google/cli/install.ps1 | iex
    ```
-   Or in Command Prompt (CMD):
+   یا در Command Prompt (CMD):
    ```cmd
    curl -fsSL https://antigravity.google/cli/install.cmd -o install.cmd && install.cmd && del install.cmd
    ```
-3. *(Optional)* **Git for Windows** for branch/diff detection and 1-Click Local Git setup.
+3. *(اختیاری)* **Git for Windows** برای نمایش شاخه/تغییرات و فعال‌سازی Git محلی.
 
 ---
 
-## Installation
+## نصب
 
-### Option 1: One-Line PowerShell Installer (SHA-256 Verified, Fail-Closed)
+### روش ۱: نصب یک‌خطی PowerShell (تأیید اجباری SHA-256)
 
 ```powershell
 irm https://raw.githubusercontent.com/itsatnorz/antigravity-quick-switcher/main/install.ps1 | iex
 ```
 
-`install.ps1` refuses to run if `SHA256SUMS.txt` is missing or if the downloaded binary hash does not match. Pass `-Portable` when running a downloaded copy to grab the standalone portable `.exe` without Setup.
+اگر فایل `SHA256SUMS.txt` نباشد یا هش دانلودشده مطابقت نداشته باشد، `install.ps1` نصب را متوقف می‌کند (fail-closed). در اجرای فایل دانلودشده با پارامتر `-Portable` می‌توانید فقط نسخه قابل‌حمل `.exe` را دریافت کنید.
 
-### Option 2: Direct Download from GitHub Releases
+### روش ۲: دانلود مستقیم از GitHub Releases
 
-1. Download `AntigravityQuickSwitcher-1.0.0-Setup.exe` (or portable `AntigravityQuickSwitcher.exe`) and `SHA256SUMS.txt` from [Releases (v1.0.0)](https://github.com/itsatnorz/antigravity-quick-switcher/releases/latest).
-2. Verify the checksum before launching:
+1. فایل `AntigravityQuickSwitcher-1.0.0-Setup.exe` (یا نسخه قابل‌حمل `AntigravityQuickSwitcher.exe`) و فایل `SHA256SUMS.txt` را از صفحه [Releases (v1.0.0)](https://github.com/itsatnorz/antigravity-quick-switcher/releases/latest) دانلود کنید.
+2. پیش از اجرا هش فایل را بررسی کنید:
    ```powershell
    Get-FileHash .\AntigravityQuickSwitcher-1.0.0-Setup.exe -Algorithm SHA256
    ```
-3. **Windows SmartScreen**: This is an independent open-source project without a paid Authenticode certificate, so Defender SmartScreen may show *"Windows protected your PC"* on first run. Compare the hash against `SHA256SUMS.txt` (or build from source below), then click **More info -> Run anyway**.
+3. **هشدار Windows SmartScreen**: چون این یک پروژه اوپن‌سورس مستقل بدون گواهی پولی Authenticode است، ممکن است ویندوز در اولین اجرا پیام *«Windows protected your PC»* نشان دهد. هش را با `SHA256SUMS.txt` تطبیق دهید (یا از سورس بیلد بگیرید) و سپس روی **More info -> Run anyway** کلیک کنید.
 
 ---
 
-## Security, Storage & Rollback
+## امنیت، مسیر داده‌ها و Rollback
 
-Read [SECURITY.md](SECURITY.md) for exact file paths, limitations, and non-guarantees.
+برای جزئیات دقیق فایل‌ها، محدودیت‌ها و عدم‌تضمین‌ها، [SECURITY.md](SECURITY.md) را بخوانید.
 
-- **Owner-Only NTFS ACLs**: `profiles\` and `backups\` under `%LOCALAPPDATA%\AntigravityQuickSwitcher\` are locked to your current Windows user SID and `NT AUTHORITY\SYSTEM` (`D:P` protected DACL — `BUILTIN\Administrators`, `Users`, `Everyone`, and `Authenticated Users` removed).
-- **Backup & Rollback**: Automatic pre-switch backups (newest 10 retained) and live rollback staging restore the previous state if a copy or validation step fails.
-- **No `winhttp.dll`**: The desktop binary is strictly offline. We do not parse or log tokens, do not patch IDE binaries, and make no guarantees about third-party account policies.
-- **Data Locations**:
-  - Binaries (installer): `%LOCALAPPDATA%\Programs\Antigravity Quick Switcher\`
-  - Profiles, backups, config & checkpoints: `%LOCALAPPDATA%\AntigravityQuickSwitcher\` (kept on uninstall unless you delete the folder manually)
-
----
-
-## Platform Note
-
-Built specifically for **Windows 10/11 (x64)** using native C++20, Win32, GDI+, DWM, and Windows Credential Manager/DPAPI. macOS and Linux are not supported.
+- **دسترسی NTFS محدود به مالک (Owner-Only ACL)**: پوشه‌های `profiles\` و `backups\` در `%LOCALAPPDATA%\AntigravityQuickSwitcher\` با DACL محافظت‌شده (`D:P`) فقط برای SID کاربر فعلی و `NT AUTHORITY\SYSTEM` محدود می‌شوند و دسترسی `BUILTIN\Administrators`، `Users`، `Everyone` و `Authenticated Users` حذف می‌شود.
+- **بکاپ و Rollback**: پیش از هر جابه‌جایی، بکاپ خودکار گرفته می‌شود (۱۰ نسخه آخر نگه‌داری می‌شود) و در صورت بروز خطا در کپی یا اعتبارسنجی، وضعیت قبلی برگردانده می‌شود.
+- **صفر `winhttp.dll`**: باینری دسکتاپ کاملاً آفلاین است؛ توکن‌ها پارس یا لاگ نمی‌شوند، باینری‌های IDE دستکاری نمی‌شوند و هیچ تضمینی درباره سیاست سرویس‌های ثالث داده نمی‌شود.
+- **مسیر داده‌ها**:
+  - فایل‌های برنامه (نصاب): `%LOCALAPPDATA%\Programs\Antigravity Quick Switcher\`
+  - پروفایل‌ها، بکاپ‌ها، تنظیمات و چک‌پوینت‌ها: `%LOCALAPPDATA%\AntigravityQuickSwitcher\` (هنگام Uninstall حفظ می‌شوند مگر این‌که دستی حذفشان کنید)
 
 ---
 
-## Build from Source
+## درباره ویندوز ۱۱ (C++20 / Win32)
 
-On Ubuntu/Debian (or WSL2) with `g++`, `g++-mingw-w64-x86-64`, `nsis`, and `python3`:
+این ابزار عمداً فقط برای **ویندوز ۱۰/۱۱ (۶۴ بیتی)** و با APIهای بومی Win32، GDI+، DWM و Windows Credential Manager/DPAPI ساخته شده است تا سبک و بدون وابستگی جانبی باشد. macOS و Linux پشتیبانی نمی‌شوند.
+
+---
+
+## ساخت از سورس
+
+روی اوبونتو/دبیان (یا WSL2) با `g++`، `g++-mingw-w64-x86-64`، `nsis` و `python3`:
 
 ```bash
 sudo apt-get update && sudo apt-get install -y g++ g++-mingw-w64-x86-64 nsis python3
 bash build_windows.sh
 ```
 
-This runs `scripts/check_release_integrity.py`, cross-compiles `build/AntigravityQuickSwitcher.exe`, executes the 106 C++ regression tests, packages the `.vsix`, builds the NSIS installer, and writes `build/SHA256SUMS.txt`.
+این اسکریپت `scripts/check_release_integrity.py` را اجرا می‌کند، `build/AntigravityQuickSwitcher.exe` را کامپایل می‌کند، ۱۰۶ تست رگرسیون C++ را اجرا می‌کند، `.vsix` و نصاب NSIS را می‌سازد و `build/SHA256SUMS.txt` را تولید می‌کند.
 
-To run the automated Windows verification suite locally on Windows 11:
+برای اجرای تست خودکار روی ویندوز ۱۱:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/verify_windows_ui.ps1 -BuildDir build -RequireAllArtifacts -TestSilentInstaller
@@ -114,16 +114,16 @@ powershell -ExecutionPolicy Bypass -File scripts/verify_windows_ui.ps1 -BuildDir
 
 ---
 
-## Feedback & Issues
+## گزارش مشکل و پیشنهاد
 
-This app is strictly offline and collects zero telemetry. If you hit a bug, an IDE update breaks switching, or you have an idea for the next release, open an [Issue](https://github.com/itsatnorz/antigravity-quick-switcher/issues/new/choose) or start a [Discussion](https://github.com/itsatnorz/antigravity-quick-switcher/discussions).
-
----
-
-## License
-
-MIT License — see [LICENSE](LICENSE).
+این برنامه کاملاً آفلاین است و هیچ تله‌متری یا گزارشی به بیرون نمی‌فرستد. اگر به باگی برخوردید، آپدیت جدید IDE مشکلی ایجاد کرد یا ایده‌ای برای نسخه‌های بعدی دارید، یک [Issue](https://github.com/itsatnorz/antigravity-quick-switcher/issues/new/choose) باز کنید یا در بخش [Discussions](https://github.com/itsatnorz/antigravity-quick-switcher/discussions) بنویسید.
 
 ---
 
-🦆 Reviewed by a Mars duck · Shipping honest Windows tools from Mars — by [Ata (itsatnorz)](https://github.com/itsatnorz)
+## مجوز
+
+منتشرشده تحت مجوز MIT — فایل [LICENSE](LICENSE) را ببینید.
+
+---
+
+🦆 بررسی‌شده توسط اردک مریخی · ابزارهای کوچک و صادقانه ویندوز از مریخ — ساخته [عطا (itsatnorz)](https://github.com/itsatnorz)

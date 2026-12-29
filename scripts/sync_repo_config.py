@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Syncs repo_slug and default_branch from REPO_CONFIG.json into install.ps1, README.md, and README.fa.md."""
+"""Syncs repo_slug and default_branch from REPO_CONFIG.json into install.ps1, README.md, and README.en.md."""
 import json
 import re
 from pathlib import Path
@@ -15,7 +15,7 @@ if "/" not in slug:
 targets = [
     ROOT / "install.ps1",
     ROOT / "README.md",
-    ROOT / "README.fa.md",
+    ROOT / "README.en.md",
 ]
 
 slug_re = re.compile(r"(?:YOUR_GITHUB_USER|[A-Za-z0-9_.-]+)/antigravity-quick-switcher")
