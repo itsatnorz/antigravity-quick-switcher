@@ -124,4 +124,4 @@ powershell -ExecutionPolicy Bypass -File scripts/verify_windows_ui.ps1 -BuildDir
 
 ---
 
-🦆 بررسی‌شده توسط اردک مریخی · ابزارهای کوچک و صادقانه ویندوز از مریخ — ساخته [عطا (itsatnorz)](https://github.com/itsatnorz)
+🦆 بررسی‌شده توسط اردک مریخی · ابزارهای کوچک و صادقانه ویندوز از مریخ — ساخته‌ی [عطا (itsatnorz)](https://github.com/itsatnorz)
