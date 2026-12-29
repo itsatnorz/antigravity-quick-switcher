@@ -19,13 +19,17 @@ It's plain C++20 and Win32, the installer is 1.98 MB, and it runs completely off
 
 ## 📸 Screenshots
 
-| Dark Mode & Smart Handoff | Live Quota Analytics |
+| Main Quota View & Best Account | One-Click Switch & Smart Handoff |
 | :---: | :---: |
-| ![Smart Handoff Dialog](docs/screenshots/smart-handoff.png) | ![Quota Analytics](docs/screenshots/analytics-dark.png) |
+| ![Main quota view showing weekly and 5-hour quotas](docs/screenshots/en/main-quota.png) | ![Smart Handoff and switch dialog](docs/screenshots/en/smart-handoff.png) |
+
+**Ready-to-paste Smart Handoff prompt (Tasks & Checkpoints):**
+
+![Task recovery modal with ready-to-paste Resume Prompt](docs/screenshots/en/handoff-prompt.png)
 
 **IDE Status Bar Companion** (bottom bar of Antigravity IDE):
 
-![IDE Companion Status Bar](docs/screenshots/ide-companion.png)
+![VS Code Companion extension panel showing account quotas](docs/screenshots/en/ide-companion.png)
 
 ---
 

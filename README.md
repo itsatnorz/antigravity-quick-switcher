@@ -19,13 +19,17 @@
 
 ## 📸 اسکرین‌شات‌ها
 
-| انتقال هوشمند و تم تیره | آمار زنده سهمیه و نمودار مصرف |
+| نمای سهمیه‌ها و بهترین اکانت | انتقال هوشمند و سوییچ یک‌کلیکه |
 | :---: | :---: |
-| ![پنجره انتقال هوشمند](docs/screenshots/smart-handoff.png) | ![پنجره آمار مصرف](docs/screenshots/analytics-dark.png) |
+| ![نمای اصلی سهمیه‌ها و زمان ریست حساب‌ها](docs/screenshots/fa/main-quota.png) | ![پنجره انتقال هوشمند و سوییچ اکانت](docs/screenshots/fa/smart-handoff.png) |
+
+**پرامپت آماده برای ادامه‌ی کار (Smart Handoff و چک‌پوینت‌ها):**
+
+![پنجره بازیابی تسک و پرامپت آماده انتقال هوشمند](docs/screenshots/fa/handoff-prompt.png)
 
 **اکستنشن نوار وضعیت Antigravity IDE** (نوار پایین ادیتور):
 
-![نوار وضعیت اکستنشن IDE](docs/screenshots/ide-companion.png)
+![پنل اکستنشن Companion و نمایش سهمیه در ادیتور](docs/screenshots/fa/ide-companion.png)
 
 ---
 
