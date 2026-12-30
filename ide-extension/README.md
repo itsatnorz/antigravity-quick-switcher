@@ -29,3 +29,18 @@ This installs `AntigravityQuickSwitcher-Companion-*.vsix` via Antigravity IDE's 
 ## Portable EXE Note
 If you installed via `Setup.exe`, the extension detects `AntigravityQuickSwitcher.exe` automatically.
 If you run the **Portable `.exe`**, open Antigravity IDE Settings (`Ctrl+,`), search for `aqsCompanion.exePath`, and paste the full path to your `AntigravityQuickSwitcher.exe`.
+
+
+## Privacy
+
+- Offline and local-first: quota data is synced only with the local Antigravity Quick Switcher tray app on your own machine.
+- No token reading: this extension never reads, parses, or forges authentication tokens.
+- No API calls, no proxying, no automation, no telemetry.
+
+## Main project
+
+Antigravity Quick Switcher tray app and full documentation: https://github.com/itsatnorz/antigravity-quick-switcher
+
+## License
+
+MIT
