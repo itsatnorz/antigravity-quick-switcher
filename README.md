@@ -6,6 +6,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform: Windows 10/11 x64](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D4.svg)](#-نصب)
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C.svg)](#️-ساخت-از-سورس)
+[![Listed in awesome-antigravity-plugins](https://img.shields.io/badge/Listed%20in-awesome--antigravity--plugins-blue.svg)](https://github.com/biTQ-m/awesome-antigravity-plugins)
+
 
 🇮🇷 فارسی | [🇬🇧 English](README.en.md)
 
@@ -129,3 +131,4 @@ powershell -ExecutionPolicy Bypass -File scripts/verify_windows_ui.ps1 -BuildDir
 ---
 
 🦆 بررسی‌شده توسط اردک مریخی · ابزارهای کوچک و صادقانه ویندوز از مریخ — ساخته‌ی [عطا (itsatnorz)](https://github.com/itsatnorz)
+
