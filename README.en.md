@@ -24,6 +24,7 @@ It's plain C++20 and Win32, the installer is 1.98 MB, and it runs completely off
 | Main Quota View & Best Account | One-Click Switch & Smart Handoff |
 | :---: | :---: |
 | ![Main quota view showing weekly and 5-hour quotas](docs/screenshots/en/main-quota.png) | ![Smart Handoff and switch dialog](docs/screenshots/en/smart-handoff.png) |
+🧩 Companion extension: [Install from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=antigravity-quick-switcher.antigravity-quick-switcher-companion)
 
 **Ready-to-paste Smart Handoff prompt (Tasks & Checkpoints):**
 
