@@ -6,6 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform: Windows 10/11 x64](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D4.svg)](#-install)
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C.svg)](#️-build-from-source)
+[![Listed in awesome-antigravity-plugins](https://img.shields.io/badge/Listed%20in-awesome--antigravity--plugins-blue.svg)](https://github.com/biTQ-m/awesome-antigravity-plugins)
 
 [🇮🇷 فارسی](README.md) | 🇬🇧 English
 
