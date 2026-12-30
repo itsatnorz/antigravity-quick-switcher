@@ -7,6 +7,7 @@
 [![Platform: Windows 10/11 x64](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D4.svg)](#-install)
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C.svg)](#️-build-from-source)
 [![Mentioned in Awesome Antigravity Plugins](https://img.shields.io/badge/Awesome-Antigravity%20Plugins-6366f1?logo=google&logoColor=white)](https://github.com/biTQ-m/awesome-antigravity-plugins)
+<p align="center"><img src="docs/demo-en.gif" alt="Antigravity Quick Switcher demo" width="360"></p>
 
 [🇮🇷 فارسی](README.md) | 🇬🇧 English
 
