@@ -2,6 +2,8 @@
 
 # آنتی‌گراویتی کوییک سوئیچر — Antigravity Quick Switcher (v1.0.0)
 
+> **سبک و بومی ویندوز، بدون داشبورد سنگین و بدون دست‌کاری توکن:** فقط فایل‌های نشست خود Antigravity را میان حساب‌هایی که خودتان واردشان شده‌اید جابه‌جا می‌کند؛ توکنی خوانده، تجزیه یا ذخیره نمی‌شود و تعویض خودکاری در کار نیست.
+
 <div dir="rtl" align="right">
 
 [![CI](https://github.com/itsatnorz/antigravity-quick-switcher/actions/workflows/ci.yml/badge.svg)](https://github.com/itsatnorz/antigravity-quick-switcher/actions/workflows/ci.yml)
@@ -170,3 +172,4 @@ powershell -ExecutionPolicy Bypass -File scripts/verify_windows_ui.ps1 -BuildDir
 🦆 بررسی‌شده توسط اردک مریخی · ابزارهای کوچک و صادقانه ویندوز از مریخ — ساخته‌ی [عطا (itsatnorz)](https://github.com/itsatnorz)
 
 </div>
+
