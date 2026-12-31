@@ -1,5 +1,7 @@
 # Antigravity Quick Switcher (v1.0.0)
 
+> **Minimal and native to Windows — no heavy dashboard, no token handling:** it only swaps Antigravity's own session files between accounts you already signed into. No token is read, parsed, or stored, and nothing switches automatically.
+
 [![CI](https://github.com/itsatnorz/antigravity-quick-switcher/actions/workflows/ci.yml/badge.svg)](https://github.com/itsatnorz/antigravity-quick-switcher/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/itsatnorz/antigravity-quick-switcher)](https://github.com/itsatnorz/antigravity-quick-switcher/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/itsatnorz/antigravity-quick-switcher/total)](https://github.com/itsatnorz/antigravity-quick-switcher/releases)
