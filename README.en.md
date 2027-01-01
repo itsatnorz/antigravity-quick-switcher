@@ -89,6 +89,8 @@ irm https://raw.githubusercontent.com/itsatnorz/antigravity-quick-switcher/main/
 
 ## 🔐 Security & Rollback
 
+> **A plain note on account switching:** this app only swaps Antigravity's own local session files between your own accounts, fully offline. It never reads, parses, modifies or forges tokens, and nothing is automated. That said, it is not ban-proof: Google decides how its terms apply, and nobody can promise an account will never be restricted. Nobody using it has reported a ban so far — use it with your own accounts, at your own responsibility.
+
 Read [SECURITY.md](SECURITY.md) for exact file paths, limitations, and non-guarantees.
 
 - **Owner-Only NTFS ACLs**: `profiles\` and `backups\` under `%LOCALAPPDATA%\AntigravityQuickSwitcher\` are locked to your current Windows user SID and `NT AUTHORITY\SYSTEM` (`D:P` protected DACL — `BUILTIN\Administrators`, `Users`, `Everyone`, and `Authenticated Users` removed).
