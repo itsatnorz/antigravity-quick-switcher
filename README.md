@@ -117,6 +117,8 @@ Get-FileHash .\AntigravityQuickSwitcher-1.0.0-Setup.exe -Algorithm SHA256
 
 ## 🔐 امنیت و Rollback
 
+> **یک نکته‌ی شفاف درباره‌ی جابه‌جایی حساب:** این برنامه فقط فایل‌های سشن محلی خود Antigravity را بین حساب‌های خودتان جابه‌جا می‌کند، کاملاً آفلاین و بدون دستکاری توکن؛ هیچ‌چیز خودکار نیست. با این حال ضدبن نیست: تصمیم درباره‌ی اجرای قوانین با گوگل است و هیچ‌کس نمی‌تواند تضمین کند حسابی هیچ‌وقت محدود نمی‌شود. تا امروز کسی گزارش بن شدن با استفاده از آن نداده است؛ با حساب‌های خودتان و با مسئولیت خودتان استفاده کنید.
+
 جزئیات دقیق فایل‌ها، محدودیت‌ها و عدم‌تضمین‌ها در [SECURITY.md](SECURITY.md) آمده است.
 
 - **دسترسی NTFS محدود به مالک (Owner-Only ACL)**: پوشه‌های <bdi dir="ltr"><code dir="ltr">profiles&#92;</code></bdi> و <bdi dir="ltr"><code dir="ltr">backups&#92;</code></bdi> در <bdi dir="ltr"><code dir="ltr">%LOCALAPPDATA%&#92;AntigravityQuickSwitcher&#92;</code></bdi> با DACL محافظت‌شده (<bdi dir="ltr"><code dir="ltr">D:P</code></bdi>) فقط برای SID کاربر فعلی و <bdi dir="ltr"><code dir="ltr">NT AUTHORITY&#92;SYSTEM</code></bdi> محدود می‌شوند و دسترسی <bdi dir="ltr"><code dir="ltr">BUILTIN&#92;Administrators</code></bdi>، <bdi dir="ltr"><code dir="ltr">Users</code></bdi>، <bdi dir="ltr"><code dir="ltr">Everyone</code></bdi> و <bdi dir="ltr"><code dir="ltr">Authenticated Users</code></bdi> حذف می‌شود.
